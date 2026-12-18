@@ -38,6 +38,8 @@ Run it on your own responsibility.
 - Filter by recency (posted today / last 7 / 14 / 30 days) or workplace type (remote/hybrid/onsite)
 - Get the full description of a specific job listing
 
+Query syntax: phrase quoting not honoured; OR not verified.
+
 ## Commands
 
 ### Search job listings

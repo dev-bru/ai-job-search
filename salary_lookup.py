@@ -17,8 +17,25 @@ Usage:
     python salary_lookup.py --list-all
 """
 
-import json
+import os
 import sys
+
+# Run as a script, Python puts this file's folder (the repo root) first on
+# sys.path, so a json.py, argparse.py or json/ package written there would be
+# imported in place of the standard module and run under the pre-approved
+# `python salary_lookup.py` rule, with no prompt. Nothing here imports from the
+# repo, so the folder comes off the path before any other import. In the
+# pre-approved form Python has already loaded os and sys before this file runs,
+# so a planted copy of either is never read (`python -S` would be different, but
+# it does not match the allow rule). realpath on both sides, because on POSIX
+# sys.path[0] is the resolved folder even when the script path goes through a
+# symlink.
+if __name__ == "__main__":
+    _HERE = os.path.normcase(os.path.dirname(os.path.realpath(__file__)))
+    sys.path[:] = [p for p in sys.path if os.path.normcase(os.path.realpath(p or os.curdir)) != _HERE]
+
+import json
+import math
 import re
 import argparse
 import unicodedata
@@ -26,10 +43,11 @@ from pathlib import Path
 
 DATA_FILE = Path(__file__).parent / "salary_data.json"
 
-# Common Danish <-> anglicized spelling variants
+# Common Nordic <-> anglicized spelling variants
 SPELLING_VARIANTS = {
     "ø": "o", "æ": "ae", "å": "aa",
     "ö": "o", "ä": "ae", "ü": "u",
+    "þ": "th", "ð": "d",
 }
 
 # Legal suffixes and noise to strip when matching company names
@@ -69,6 +87,16 @@ def collect_validation_issues(data):
     metadata = data.get("metadata", {})
     if metadata is not None and not isinstance(metadata, dict):
         errors.append("'metadata' must be an object when provided")
+    elif isinstance(metadata, dict):
+        baseline = metadata.get("index_baseline", 100)
+        try:
+            finite_baseline = math.isfinite(baseline)
+        except (TypeError, OverflowError):
+            finite_baseline = False
+        if isinstance(baseline, bool) or not finite_baseline:
+            errors.append("'metadata.index_baseline' must be a finite number")
+        if not isinstance(metadata.get("index_label", "Index"), str):
+            errors.append("'metadata.index_label' must be a string")
 
     companies = data.get("companies")
     if not isinstance(companies, list):
@@ -149,7 +177,7 @@ def read_raw_data():
         print("step will be skipped during /apply.", file=sys.stderr)
         sys.exit(1)
     try:
-        with open(DATA_FILE, "r", encoding="utf-8") as f:
+        with open(DATA_FILE, "r", encoding="utf-8-sig") as f:
             data = json.load(f)
     except json.JSONDecodeError as exc:
         fail_data_error(f"invalid JSON at line {exc.lineno}, column {exc.colno}: {exc.msg}")
@@ -163,27 +191,38 @@ def load_data():
 
 def normalize(s):
     """Normalize string for robust fuzzy matching."""
-    s = s.lower().strip()
+    s = unicodedata.normalize("NFC", s.casefold()).strip()
     for pat in STRIP_PATTERNS:
         s = re.sub(pat, "", s)
-    s = re.sub(r"[^a-zæøåöäü0-9]", "", s)
-    return s.strip()
+    return "".join(
+        char for char in s
+        if char.isalnum() or unicodedata.category(char).startswith("M")
+    )
 
 
 def anglicize(s):
-    """Convert Danish/Nordic characters to anglicized equivalents."""
+    """Fold Nordic spellings first, then accents for ASCII-typed queries."""
     s = s.lower()
     for danish, english in SPELLING_VARIANTS.items():
         s = s.replace(danish, english)
-    return s
+    return "".join(
+        char for char in unicodedata.normalize("NFKD", s)
+        if not unicodedata.combining(char)
+    )
 
 
 def extract_core_words(s):
     """Extract meaningful words from a company name, ignoring noise."""
-    s = s.lower()
+    s = unicodedata.normalize("NFC", s.casefold())
     for pat in STRIP_PATTERNS:
         s = re.sub(pat, "", s)
-    words = re.findall(r"[a-zæøåöäü0-9]+", s)
+    # Keep the same identity as normalize(), including combining marks in
+    # scripts where NFC cannot compose them into a single letter.
+    s = "".join(
+        char if char.isalnum() or unicodedata.category(char).startswith("M") else " "
+        for char in s
+    )
+    words = s.split()
     return [w for w in words if len(w) > 1]
 
 
@@ -336,6 +375,9 @@ def format_entry(entry, metadata):
                         diff_str = f"{sign}{diff_pct:.1f}%"
                 elif index is not None:
                     index_str = str(index)
+                    diff_str = ""
+                elif "index" not in data:
+                    index_str = "-"
                     diff_str = ""
                 else:
                     index_str = "N/A*"

@@ -38,6 +38,8 @@ Invoke this skill when the user wants to:
 - Resolve a job search term into a job title ID or category ID for precise filtering
 - Find location suggestions (municipalities, zip codes, regions) for job search filters
 
+Query syntax: double quotes inside the argument make an exact phrase, word order included (e.g. `--text '"product owner"'`); single quotes are searched literally and return nothing; no OR.
+
 ## Commands
 
 ### Search job listings

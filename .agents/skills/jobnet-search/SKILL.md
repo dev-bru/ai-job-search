@@ -41,6 +41,8 @@ Invoke this skill when the user wants to:
 - Explore autocomplete suggestions for Danish job titles or keywords
 - Find jobs in the public sector, healthcare, IT, education, or any other Danish industry
 
+Query syntax: phrase quoting not honoured; no OR.
+
 ## Commands
 
 ### Search for job ads

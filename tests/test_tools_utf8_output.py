@@ -33,6 +33,14 @@ CJK = "腾讯"
 POLISH = "Żabka Łódź"
 
 
+# Runs a tool script with every IPv4 address treated as global: the local test
+# server listens on loopback, which the robots gate refuses.
+LOOPBACK_AS_PUBLIC = (
+    "import ipaddress, runpy, sys; ipaddress.IPv4Address.is_global = True; "
+    "sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
+)
+
+
 def run_legacy_stdout(argv, cwd=None):
     """Run a tool the way a Western-locale Windows host pipes it."""
     env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
@@ -66,6 +74,14 @@ class ToolsWriteUtf8(unittest.TestCase):
             "portal": "example", "status": "new", "first_seen": "2026-09-20",
         }
 
+    def test_html_report_prints_an_output_path_outside_cp1252(self):
+        (self.tmp / "job_search_tracker.csv").write_text("date,company,role,status\n2026-10-01,Acme,Dev,applied\n",
+                                                         encoding="utf-8")
+        out = self.tmp / f"{CYRILLIC}.html"
+        proc = run_legacy_stdout([TOOLS / "html_report.py", "--root", self.tmp, "--out", out])
+        self.assert_clean_utf8(proc, 0, CYRILLIC)
+        self.assertTrue(out.is_file())
+
     def test_rank_candidates_lists_non_latin_postings(self):
         state = self.write_state({"a": self.entry(CYRILLIC, "Инженер"), "b": self.entry(CJK, "工程师")})
         proc = run_legacy_stdout([TOOLS / "rank_state.py", "candidates", "--state", state, "--today", "2026-09-21"])
@@ -84,6 +100,20 @@ class ToolsWriteUtf8(unittest.TestCase):
         ])
         out = json.loads(self.assert_clean_utf8(proc, 0, CJK))
         self.assertEqual([row["key"] for row in out["ranked"]], ["a"])
+
+    def test_scrape_candidates_lists_non_latin_hits(self):
+        # Copy the tool so its repo-relative history and tracker paths point at the temp dir.
+        tools_dir = self.tmp / "tools"
+        tools_dir.mkdir()
+        for name in ("scrape_state.py", "rank_state.py", "job_key.py"):
+            shutil.copy(TOOLS / name, tools_dir / name)
+        results = self.tmp / "hits.json"
+        results.write_text(json.dumps([
+            {"title": "Инженер", "company": CYRILLIC, "url": "https://example.com/jobs/1"},
+        ], ensure_ascii=False), encoding="utf-8")
+        proc = run_legacy_stdout([tools_dir / "scrape_state.py", "candidates", "--results", results])
+        out = json.loads(self.assert_clean_utf8(proc, 0, CYRILLIC))
+        self.assertEqual(len(out["selected"]), 1)
 
     def test_job_key_audit_reports_non_latin_entries(self):
         state = self.write_state({f"{CYRILLIC}_Инженер": self.entry(CYRILLIC, "Инженер")})
@@ -148,6 +178,87 @@ class ToolsWriteUtf8(unittest.TestCase):
             TOOLS / "convert_salary_excel.py", workbook, "--output", self.tmp / "out.json",
         ])
         self.assert_clean_utf8(proc, 0, CYRILLIC)
+
+    def test_upstream_triage_handles_non_latin_commit_subjects(self):
+        repo = self.tmp / "repo"
+        repo.mkdir()
+        tools_dir = repo / "tools"
+        tools_dir.mkdir()
+        shutil.copy(TOOLS / "upstream_triage.py", tools_dir / "upstream_triage.py")
+        subprocess.run(["git", "init", "-b", "master"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "remote", "add", "upstream", "https://github.com/ai-job-search-dev/ai-job-search.git"], cwd=repo, check=True, capture_output=True)
+        (repo / "file.txt").write_text("hello\n", encoding="utf-8")
+        subprocess.run(["git", "add", "file.txt"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "init"], cwd=repo, check=True, capture_output=True)
+        (repo / "file.txt").write_text("change\n", encoding="utf-8")
+        subprocess.run(["git", "add", "file.txt"], cwd=repo, check=True, capture_output=True)
+        msg = f"feat: add support for {CYRILLIC}"
+        subprocess.run(["git", "commit", "-m", msg], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "update-ref", "refs/remotes/upstream/master", "HEAD"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "reset", "--hard", "HEAD~1"], cwd=repo, check=True, capture_output=True)
+        proc = run_legacy_stdout([repo / "tools" / "upstream_triage.py"], cwd=repo)
+        self.assert_clean_utf8(proc, 0, CYRILLIC)
+
+    def test_fetch_page_prints_non_latin_text(self):
+        import http.server
+        import threading
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802
+                if self.path == "/robots.txt":
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                body = f"<html><body><h1>{POLISH}</h1><p>{CYRILLIC}</p></body></html>".encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            out = self.tmp / "saved.html"
+            proc = run_legacy_stdout([
+                "-c", LOOPBACK_AS_PUBLIC, TOOLS / "fetch_page.py", f"http://127.0.0.1:{port}/posting", "--text", "--out", out,
+            ])
+            self.assert_clean_utf8(proc, 0, POLISH, CYRILLIC)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_robots_check_runs_cleanly(self):
+        import http.server
+        import threading
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802
+                self.send_response(404)
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            proc = run_legacy_stdout([
+                "-c", LOOPBACK_AS_PUBLIC, TOOLS / "robots_check.py", f"http://127.0.0.1:{port}/jobs/{POLISH}",
+            ])
+            self.assert_clean_utf8(proc, 0, "ALLOWED")
+        finally:
+            server.shutdown()
+            server.server_close()
 
 
 if __name__ == "__main__":

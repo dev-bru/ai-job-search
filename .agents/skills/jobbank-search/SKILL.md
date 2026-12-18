@@ -39,6 +39,8 @@ Invoke this skill when the user wants to:
 - Check what positions are available at a specific company on jobbank.dk
 - Browse jobs suitable for new graduates or people with international backgrounds
 
+Query syntax: double quotes inside the argument make an exact phrase, word order included (e.g. `--key '"product owner"'`); single quotes are ignored; no OR.
+
 ## Commands
 
 ### Search jobs
