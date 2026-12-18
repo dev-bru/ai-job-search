@@ -1,0 +1,42 @@
+% One page, one column. Compile with lualatex.
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Arial}{\setmainfont{Arial}[Kerning=Off]}{\setmainfont{TeX Gyre Heros}}
+\usepackage[margin=1.4cm,top=0.9cm,bottom=0.8cm]{geometry}
+\usepackage{xcolor,enumitem,titlesec}
+\usepackage[hidelinks,pdftitle={[YOUR_NAME] - Resume}]{hyperref}
+\definecolor{ac}{HTML}{1F4E8C}
+\pagestyle{empty}\setlength{\parindent}{0pt}\raggedright\hyphenpenalty=10000
+\titleformat{\section}{\color{ac}\bfseries\large}{}{0pt}{\MakeUppercase}[{\titlerule}]
+\titlespacing*{\section}{0pt}{7pt}{4pt}
+\setlist[itemize]{leftmargin=11pt,itemsep=2pt,parsep=0pt,topsep=2pt,label=\textbullet}
+\catcode`\_=12 % underscores print as typed, so placeholders and emails compile
+\begin{document}
+\fontsize{10.3}{12.4}\selectfont
+{\color{ac}\fontsize{22}{24}\selectfont\bfseries [YOUR_NAME]}\par\vspace{2pt}
+{\bfseries [YOUR_ROLE] ([MAIN_SKILL])} $\vert$ [N] years $\vert$ [WHEN_YOU_CAN_START] $\vert$ [RELOCATION_OR_REMOTE]\par\vspace{1pt}
+[YOUR_CITY] $\vert$ [YOUR_PHONE] $\vert$ \href{mailto:[YOUR_EMAIL]}{[YOUR_EMAIL]} $\vert$ \href{https://[YOUR_LINKEDIN_URL]}{[YOUR_LINKEDIN_URL]} $\vert$ \href{https://[YOUR_GITHUB_URL]}{[YOUR_GITHUB_URL]}\par
+
+\section{Experience}
+\textbf{[JOB_TITLE]} \hfill [START] -- [END]\par
+[COMPANY], [CITY]\par
+\begin{itemize}
+\item Built \textbf{[WHAT_YOU_BUILT]} with [TOOLS], which [WHAT_CHANGED].
+\item Cut [MEASURE] \textbf{from [BEFORE] to [AFTER]} by [HOW_YOU_DID_IT].
+\item Led [ACTIVITY] and [RESULT_YOU_CAN_EXPLAIN].
+\end{itemize}
+\vspace{4pt}\textbf{[EARLIER_JOB_TITLE]} \hfill [START] -- [END]\par
+[COMPANY], [CITY]\par
+\begin{itemize}
+\item Built \textbf{[WHAT_YOU_BUILT]} for [WHO_USED_IT].
+\end{itemize}
+
+\section{Skills}
+\textbf{Languages:} \textbf{[MAIN_LANGUAGE]}, [OTHERS]\par\vspace{1.5pt}
+\textbf{[SKILL_GROUP]:} \textbf{[KEY_SKILL]}, [OTHERS]\par\vspace{1.5pt}
+\textbf{[SKILL_GROUP]:} [SKILLS]\par
+
+\section{Education}
+\textbf{[DEGREE]} \hfill [START] -- [END]\par
+[UNIVERSITY], [CITY]\par
+\end{document}

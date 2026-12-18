@@ -1,5 +1,5 @@
 ---
-framework_version: 1.0.3
+framework_version: 1.0.4
 ---
 
 # Agent Guidelines: AI Job Search
@@ -26,3 +26,5 @@ To prevent duplication and configuration drift across different AI agent framewo
      [outcome](.agents/skills/job-outcome/SKILL.md), [expand](.agents/skills/job-expand/SKILL.md), [html-report](.agents/skills/job-html-report/SKILL.md),
      [reset](.agents/skills/job-reset/SKILL.md), [add-template](.agents/skills/job-add-template/SKILL.md), and [add-portal](.agents/skills/job-add-portal/SKILL.md).
      Each entry point links to its canonical `.claude/` specification.
+4. **Playbook:**
+   - [docs/playbook/](docs/playbook/README.md) holds practical advice on job platforms, browser-assisted applications, resume wording, outreach, interviews and the local dashboard. Read the matching guide when a task touches one of these. It is advice: `.claude/` specifications and the candidate's recorded rules win over it.

@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding round practice</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#0a0a0a,#f2f2f2);--mint:#b8f5d0;--soft:light-dark(#f3f3f3,#171717);--grey:light-dark(#dcdcdc,#3b3b3b);--mute:light-dark(#555,#aaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 10px}ul,ol{margin:0;padding-left:1.3em}li{margin:4px 0}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:72vh}
+.field{background:var(--mint);color:#0a0a0a;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.side{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.big{font:700 clamp(48px,8vw,96px)/1 "Space Grotesk",sans-serif;margin:18px 0 4px}
+.sub{font-size:18px;max-width:34em}
+.days{display:grid;gap:12px;margin-top:22px}
+.day{background:#ffffffb3;border-radius:10px;padding:12px 14px}
+.day b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px}
+.bar{height:12px;border-radius:6px;background:#0a0a0a22;margin:6px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:#0a0a0a;width:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin-top:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;margin:12px 0}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid currentColor;font:700 16px "Space Grotesk",sans-serif}
+nav.scroll{display:flex;gap:8px;padding:12px max(5vw,16px);border-bottom:1px solid var(--grey);background:var(--bg)}
+nav a{flex:none;text-decoration:none;padding:9px 13px;border-radius:20px;background:var(--soft);font-size:14px}
+nav a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px 28px;margin-top:16px}
+.sig div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,.9fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--grey)}
+.sig span:nth-child(2){opacity:.6}.sig span:last-child{font-weight:600}
+.ox div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;margin:8px 0}
+.ox i{display:block;height:28px;border-radius:5px;background:var(--ink)}
+.ox i.ok{background:var(--mint)}
+.ox em{font-style:normal;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,44px)}
+.tool li{margin:10px 0}.tool b{background:var(--mint);color:#0a0a0a;padding:1px 7px;border-radius:5px}
+.pat:nth-child(even){background:var(--soft)}
+.tag{font-size:14px;color:var(--mute);margin-bottom:8px}
+.prob{font-size:17px;margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,44px);margin-top:10px}
+.build li{margin:8px 0}
+.better{border-left:4px solid var(--mint);padding:8px 12px;margin-top:14px;background:var(--bg)}
+.pat:nth-child(even) .better{background:var(--bg)}
+.cx{margin-top:14px}.cx b{background:var(--mint);color:#0a0a0a;padding:2px 8px;border-radius:5px;margin-right:4px;font-weight:600}
+.player{border:2px solid var(--ink);border-radius:14px;padding:12px;background:var(--bg)}
+.stage svg{width:100%;height:auto;display:block;color:var(--ink)}
+.note{min-height:4.8em;margin:10px 2px;font-size:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.play{background:var(--ink);color:var(--bg)}
+.cnt{margin-left:auto;font-size:14px;color:var(--mute)}
+.qa details{border-bottom:1px solid var(--grey)}
+.qa summary{color:var(--ink);font-weight:600;font-size:16px;padding:11px 0}
+.qa details p{padding-bottom:10px}
+.bugs li{margin:8px 0}
+.code{margin-top:22px;border-radius:12px;background:#0f0f0f;color:#f2f2f2}
+.codehead{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 0 14px;font-size:14px;color:#bbb}
+.codehead button{min-height:38px;background:#0f0f0f;color:#f2f2f2;border-color:#555}
+.tabs{display:flex;gap:6px}.codehead .tab[aria-selected=true]{background:var(--mint);color:#0a0a0a;border-color:var(--mint)}
+pre{margin:0;padding:12px 16px 16px;font:14px/1.5 ui-monospace,Consolas,monospace}
+.prac{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.prac li{background:var(--bg);border:1px solid var(--grey);border-radius:10px;padding:10px 12px;margin:0}
+.prac label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:44px}
+.prac input{width:22px;height:22px;margin-top:2px;accent-color:#0a0a0a;flex:none}
+summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}
+details p{font-size:15px;margin:4px 0 0}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.lcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+.lcd{background:var(--bg);border-radius:14px;padding:16px}
+.lcd h3{margin-top:0}.lcd h4{font:600 14px Inter,sans-serif;color:var(--mute);margin:16px 0 6px}
+.lc{list-style:none;padding:0;margin:0}
+.lc li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grey);margin:0}
+.lc input{width:22px;height:22px;accent-color:#0a0a0a;margin:0}
+.lc a{text-decoration:none;font-weight:600}.lc a:hover{text-decoration:underline}
+.lc small{display:block;color:var(--mute);font-size:13px}
+.df{font-size:13px;padding:2px 8px;border-radius:10px;border:1px solid var(--ink)}.df.e{background:var(--mint);color:#0a0a0a;border-color:var(--mint)}.df.h{background:var(--ink);color:var(--bg)}
+.mock{background:var(--mint);color:#0a0a0a}
+.mock .two{align-items:start}
+.clock{font:700 clamp(56px,9vw,104px)/1 "Space Grotesk",sans-serif;margin:8px 0 14px}
+.mock button{border-color:#0a0a0a;background:#fff;color:#0a0a0a}.mock button.play{background:#0a0a0a;color:#fff}
+.mock ol li{margin:8px 0}
+svg .b{fill:var(--bg);stroke:currentColor;stroke-width:1.5}
+svg .b.on{fill:var(--mint)}svg .b.done{fill:var(--grey)}svg .b.hit,svg .b.wall{fill:var(--ink)}
+svg .b.x{stroke-dasharray:5 4;opacity:.55}
+svg .v{fill:currentColor;font:600 16px Inter,sans-serif}svg .v.on{fill:#0a0a0a}svg .v.hit,svg .v.wall{fill:var(--bg)}
+svg .i,svg .lb,svg .pl{fill:currentColor;font:13px Inter,sans-serif}svg .lb{opacity:.75}svg .pl{font-weight:600}svg .pt{fill:currentColor}
+svg .ln{stroke:currentColor;stroke-width:1.5;fill:none}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.hero,.cols,.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="field">
+    <h1>Coding round practice</h1>
+    <p class="sub">A four-day plan for a data structures and algorithms interview.</p>
+    <p class="big">16</p>
+    <p>patterns that cover most interview problems</p>
+    <div class="days">
+      <div class="day"><b>Day 1</b>Read the optimisation toolbox, then patterns 1 to 4: hash maps, two pointers, sliding window, stack. Watch each animation, answer the why questions out loud, solve two problems per pattern.</div>
+      <div class="day"><b>Day 2, the long day</b>Patterns 5 to 8 first: substring search, palindromes, custom sort and grid search. Then 9 to 12: BFS, prefix sums, linked lists and a first look at dynamic programming.</div>
+      <div class="day"><b>Day 3</b>Patterns 13 to 16: binary search, quick sort, heaps, class design. Then the 30-minute mock round on paper at the bottom of this page.</div>
+      <div class="day"><b>Day 4, interview day</b>Nothing new. Redo the problems you got stuck on, then one more mock round. Stop well before the interview and rest.</div>
+    </div>
+    <p style="margin-top:18px"><b id="done">0</b> of <b id="total">0</b> practice problems solved</p>
+    <div class="bar"><i id="prog"></i></div>
+  </div>
+  <div class="side">
+    <h2>How to run the hour</h2>
+    <p style="margin-top:12px">Interviewers score your thinking as much as the code. Say each step out loud.</p>
+    <ol class="steps">
+      <li><span>Repeat the problem back. Ask about input size, empty input, duplicates and negative numbers.</span></li>
+      <li><span>Work one small example by hand, so you both agree on the expected answer.</span></li>
+      <li><span>Say the brute force and its Big-O, even if it is slow. It shows you can always get something working.</span></li>
+      <li><span>Find what makes it slow, name the pattern from this page, and improve it. Say why the new version is faster.</span></li>
+      <li><span>Write clean code with clear names. On paper or in a shared doc, write slowly and neatly.</span></li>
+      <li><span>Dry-run your example and one edge case line by line. Finish by stating time and space.</span></li>
+    </ol>
+    <p>Stuck? Say what you are thinking, try a smaller example, or ask "would a hint about the data structure help?" Silence is worse than a hint.</p>
+  </div>
+</header>
+<nav class="scroll" id="nav" aria-label="Sections"></nav>
+
+<section class="band" id="toolbox">
+  <div class="wrap">
+    <h2>Read the problem, pick the pattern</h2>
+    <p style="margin-top:10px;max-width:60ch">Most interview problems are one of these patterns in disguise. These are the words that give each one away.</p>
+    <div class="sig" id="sig"></div>
+    <div class="two" style="margin-top:34px">
+      <div>
+        <h3>The optimisation toolbox</h3>
+        <p>When the interviewer asks "can you do better?", go down this list and ask which one removes repeated work.</p>
+        <ul class="tool" id="tool"></ul>
+      </div>
+      <div>
+        <h3>How big can the input be?</h3>
+        <p>The input size tells you which Big-O is allowed. For n = 100,000, about how many steps each one takes (Python manages roughly 10 million simple steps a second):</p>
+        <div class="ox" id="ox"></div>
+        <h3>Python questions that come up in any round</h3>
+        <div class="qa" id="pyqa"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="lc" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>LeetCode to-do list</h2>
+    <p style="margin-top:10px;max-width:66ch">Do the "must do" problems in order, they climb from easy to medium. Only touch "if time" once a day's must-dos are ticked. Ticks here and in the pattern sections stay in sync.</p>
+    <div class="lcg" id="lcg"></div>
+  </div>
+</section>
+
+<main id="pats"></main>
+
+<section class="band mock" id="mock">
+  <div class="wrap two">
+    <div>
+      <h2>Timed mock round</h2>
+      <p style="margin-top:10px">One problem, 30 minutes, on paper or in a plain text file with no autocomplete. Pick one you have not solved in the last day.</p>
+      <ol>
+        <li>Longest Palindromic Substring (pattern 6)</li>
+        <li>Word Search in a grid (pattern 8)</li>
+        <li>Largest Number from a list (pattern 7)</li>
+        <li>Is t a substring of s, without find() or in (pattern 5)</li>
+      </ol>
+      <p style="margin-top:14px">Talk out loud the whole time, as if someone were listening. When the timer ends, compare with the pattern page and write down one thing you would say or do differently.</p>
+    </div>
+    <div>
+      <p class="clock" id="clock">30:00</p>
+      <div class="ctl"><button class="play" id="cgo" type="button">Start</button><button id="creset" type="button">Reset</button></div>
+      <p style="margin-top:14px">At 20 minutes you should be coding. At 25, stop and dry-run what you have, even if it is unfinished. A tested partial answer beats an untested full one.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">LeetCode numbers are given so you can find each practice problem. Ticks are saved in this browser only.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F=(s,n)=>({s,n});
+const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Animation frame">${inner}</svg>`;
+const lab=(x,y,t)=>`<text x="${x}" y="${y}" class="lb">${esc(t)}</text>`;
+const box=(x,y,t,c,w)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="6" class="b ${c}"/><text x="${x+w/2}" y="${y+26}" text-anchor="middle" class="v ${c}">${esc(t)}</text>`;
+const ptrs=o=>{const g={};for(const[k,v]of Object.entries(o)){if(v==null)continue;(g[v]=g[v]||[]).push(k)}return Object.entries(g).map(([i,l])=>({i:+i,l:l.join('=')}))};
+const tri=(cx,y,l)=>`<polygon points="${cx-6},${y-12} ${cx+6},${y-12} ${cx},${y-3}" class="pt"/><text x="${cx}" y="${y-17}" text-anchor="middle" class="pl">${esc(l)}</text>`;
+function row(a,y,f,o={}){const w=o.w||40,g=w+4,x0=o.x??10;let s='';a.forEach((v,i)=>{s+=box(x0+i*g,y,v,f?f(i):'',w);if(o.idx)s+=`<text x="${x0+i*g+w/2}" y="${y+56}" text-anchor="middle" class="i">${i}</text>`});(o.ptr||[]).forEach(p=>{s+=tri(x0+p.i*g+w/2,y,p.l)});return s}
+function grid(G,y0,f,t){let s='';G.forEach((r,ri)=>r.forEach((v,ci)=>{s+=box(10+ci*44,y0+ri*44,t?t(ri,ci):v,f(ri,ci),40)}));return s}
+const wd=n=>Math.max(n*44+20,380);
+
+/* ---------- animations: each builds its frames by really running the algorithm ---------- */
+const demos={
+twoSum(){const a=[3,8,4,11,6],t=10,m=[],fr=[],W=wd(a.length);
+ const d=(i,f,mh,n)=>fr.push(F(svg(W,206,lab(10,12,`nums, target = ${t}`)+row(a,44,f,{idx:true,ptr:i==null?[]:[{i,l:'i'}]})+lab(10,138,'seen map: value → index')+row(m.map(([k,v])=>`${k}→${v}`),150,mh,{w:60})),n));
+ d(null,null,null,'Goal: two numbers that add to 10. Brute force tries every pair (n² checks). Instead, walk once and remember what we have seen.');
+ for(let i=0;i<a.length;i++){const x=a[i],need=t-x,k=m.findIndex(e=>e[0]===need);
+  d(i,j=>j===i?'on':j<i?'done':'',j=>j===k?'hit':'',`i = ${i}, value ${x}. To reach ${t} we need ${need}. Is ${need} in the map? ${k>=0?'Yes!':'No.'}`);
+  if(k>=0){d(i,j=>j===i||j===m[k][1]?'hit':'',j=>j===k?'hit':'',`Answer [${m[k][1]}, ${i}]: ${need} + ${x} = ${t}. One pass through the array, so O(n) time.`);break}
+  m.push([x,i]);d(i,j=>j===i?'on':j<i?'done':'',j=>j===m.length-1?'on':'',`Store ${x} → ${i}. A later number that needs ${x} will find it in O(1).`)}
+ return fr},
+twoPtr(){const a=[1,3,4,6,8,11],t=10,fr=[],W=wd(a.length);let l=0,r=a.length-1;
+ const d=(f,n)=>fr.push(F(svg(W,120,lab(10,12,`sorted nums, target = ${t}`)+row(a,44,f,{idx:true,ptr:ptrs({L:l,R:r})})),n));
+ d(i=>i===l||i===r?'on':'','Start with L at the smallest and R at the largest number.');
+ while(l<r){const s=a[l]+a[r];
+  if(s===t){d(i=>i===l||i===r?'hit':'',`${a[l]} + ${a[r]} = ${t}. Found it with L = ${l}, R = ${r}.`);break}
+  if(s<t){d(i=>i===l||i===r?'on':i<l||i>r?'done':'',`${a[l]} + ${a[r]} = ${s} is too small. Only moving L right can make the sum bigger, so ${a[l]} can never be used.`);l++}
+  else{d(i=>i===l||i===r?'on':i<l||i>r?'done':'',`${a[l]} + ${a[r]} = ${s} is too big. Only moving R left can make it smaller, so ${a[r]} is out.`);r--}}
+ return fr},
+window(){const s='abcabcbb',fr=[],W=wd(s.length),set=new Set();let l=0,best=0;
+ const d=(r,mode,n)=>fr.push(F(svg(W,206,lab(10,12,'s')+row([...s],44,i=>mode==='clash'&&i===r?'hit':i>=l&&i<=(mode==='clash'?r-1:r)?'on':i<l?'done':'',{idx:true,ptr:ptrs({L:l,R:r})})+lab(10,138,`letters in the window      best so far = ${best}`)+row([...set],150,()=>'on')),n));
+ for(let r=0;r<s.length;r++){const ch=s[r];
+  while(set.has(ch)){d(r,'clash',`'${ch}' is already inside the window. Shrink from the left: drop '${s[l]}' and move L.`);set.delete(s[l]);l++}
+  set.add(ch);best=Math.max(best,r-l+1);d(r,'ok',`Add '${ch}'. Window "${s.slice(l,r+1)}" has no repeats, length ${r-l+1}. Best = ${best}.`)}
+ fr.push(F(fr[fr.length-1].s,`Done. Answer ${best}. L and R each moved at most n times, so O(n), not O(n²).`));return fr},
+stack(){const s='([]{})',pair={')':'(',']':'[','}':'{'},st=[],fr=[],W=wd(s.length);
+ const d=(i,f,n)=>fr.push(F(svg(W,206,lab(10,12,'s')+row([...s],44,f,{idx:true,ptr:i==null?[]:[{i,l:'i'}]})+lab(10,138,'stack (bottom → top)')+row(st,150,j=>j===st.length-1?'on':'')),n));
+ d(null,()=>'','Every closing bracket must match the most recent unmatched opening one. That is exactly what a stack gives you.');
+ for(let i=0;i<s.length;i++){const ch=s[i];
+  if(pair[ch]){d(i,j=>j===i?'hit':j<i?'done':'',`'${ch}' closes. The top of the stack is '${st[st.length-1]}', which is its partner, so pop it.`);st.pop()}
+  else{st.push(ch);d(i,j=>j===i?'on':j<i?'done':'',`'${ch}' opens. Push it and wait for its partner.`)}}
+ d(null,()=>'done','The stack is empty at the end, so the string is valid. If it were not empty, or a close met the wrong partner, it would be invalid.');return fr},
+substr(){const T='abcabdab',P='abd',fr=[],W=wd(T.length);
+ const d=(i,j,ok,n)=>fr.push(F(svg(W,206,lab(10,12,'text')+row([...T],44,k=>k>=i&&k<i+j?'on':k===i+j?(ok?'on':'hit'):'',{idx:true})+lab(10,138,`pattern, lined up at i = ${i}`)+row([...P],150,k=>k<j?'on':k===j?(ok?'on':'hit'):'',{x:10+i*44})),n));
+ for(let i=0;i+P.length<=T.length;i++){let j=0;
+  while(j<P.length){const ok=T[i+j]===P[j];d(i,j,ok,`Shift ${i}: compare text[${i+j}] '${T[i+j]}' with pattern[${j}] '${P[j]}'. ${ok?'Match, keep going.':'Mismatch, so slide the pattern one step right.'}`);if(!ok)break;j++}
+  if(j===P.length){d(i,j-1,true,`All ${P.length} letters matched at i = ${i}. Return ${i}. Worst case is O(n·m); mention KMP gives O(n+m).`);break}}
+ return fr},
+palin(){const s='cabbad',n=s.length,fr=[],W=wd(n);let best='';
+ const d=(l,r,f,n2)=>fr.push(F(svg(W,124,lab(10,12,`s    longest so far: "${best}"`)+row([...s],44,f,{idx:true,ptr:ptrs({L:l,R:r})})),n2));
+ for(let c=0;c<n;c++)for(const[l0,r0,kind]of[[c,c,'letter '+c],[c,c+1,`gap between ${c} and ${c+1}`]]){if(r0>=n)continue;let l=l0,r=r0;
+  while(l>=0&&r<n){if(s[l]===s[r]){const L=l,R=r;if(R-L+1>best.length)best=s.slice(L,R+1);d(l,r,i=>i>=L&&i<=R?'on':'',`Centre: ${kind}. s[${l}] = s[${r}] = '${s[l]}', so "${s.slice(l,r+1)}" is a palindrome. Expand outward.`);l--;r++}
+  else{d(l,r,i=>i===l||i===r?'hit':'',`Centre: ${kind}. '${s[l]}' ≠ '${s[r]}', stop expanding here.`);break}}}
+ fr.push(F(fr[fr.length-1].s,`Tried all ${2*n-1} centres. Longest palindrome: "${best}". O(n²) time, O(1) extra space.`));return fr},
+largest(){const a=['3','30','34','5','9'],fr=[],W=Math.max(a.length*52+20,380);
+ const d=(f,n)=>fr.push(F(svg(W,110,lab(10,12,'strings, being sorted with the a+b vs b+a rule')+row(a,40,f,{w:48})),n));
+ d(()=>'','Normal sorting puts 30 after 3 by value, but "330" beats "303". So we sort with our own comparison.');
+ for(let i=1;i<a.length;i++){let j=i;while(j>0){const x=a[j-1],y=a[j],sw=y+x>x+y;
+  d(k=>k===j-1||k===j?'on':'',`Compare "${x}"+"${y}" = ${x+y} with "${y}"+"${x}" = ${y+x}. ${sw?`The second is bigger, so "${y}" goes first: swap.`:'Already in the better order.'}`);
+  if(!sw)break;[a[j-1],a[j]]=[a[j],a[j-1]];j--}}
+ d(()=>'hit',`Join them: ${a.join('')}. Edge case: if every number is 0, return "0", not "000".`);return fr},
+word(){const G=['ABCE','SFCS','ADEE'].map(r=>[...r]),B=G.map(r=>[...r]),w='ABCCED',fr=[],path=[];
+ const on=(r,c)=>path.some(p=>p[0]===r&&p[1]===c);
+ const d=(cur,cc,n)=>fr.push(F(svg(380,260,lab(10,12,'word')+row([...w],32,i=>i<path.length?'on':'',{w:36})+lab(10,98,'board')+grid(G,110,(r,c)=>cur&&cur[0]===r&&cur[1]===c?cc:on(r,c)?'on':'')),n));
+ const dfs=(r,c,k)=>{if(k===w.length)return true;if(r<0||c<0||r>=3||c>=4)return false;
+  if(B[r][c]==='#'){d([r,c],'x',`(${r},${c}) is already on our path. A cell can only be used once.`);return false}
+  if(B[r][c]!==w[k]){d([r,c],'x',`(${r},${c}) is '${G[r][c]}' but we need '${w[k]}'. Dead end, go back.`);return false}
+  path.push([r,c]);B[r][c]='#';d([r,c],'hit',`(${r},${c}) = '${w[k]}' matches letter ${k+1} of ${w.length}. Mark it used, then try down, up, right, left.`);
+  const f=dfs(r+1,c,k+1)||dfs(r-1,c,k+1)||dfs(r,c+1,k+1)||dfs(r,c-1,k+1);B[r][c]=G[r][c];
+  if(!f){path.pop();d([r,c],'',`Nothing worked from (${r},${c}). Backtrack: un-mark it and return.`)}return f};
+ d(null,'','Try each cell as the start. From a matching cell, search its 4 neighbours for the next letter.');
+ outer:for(let r=0;r<3;r++)for(let c=0;c<4;c++)if(dfs(r,c,0))break outer;
+ d(null,'',`All ${w.length} letters found along the mint path. Answer: true.`);return fr},
+bfs(){const G=['S..#..','.#.#.#','.#...#','...#..','#.#..T'].map(r=>[...r]),R=5,C=6,dist={},fr=[];
+ const key=(r,c)=>r+','+c;let front=[[0,0]],layer=0;dist[key(0,0)]=0;
+ const d=(fs,n)=>fr.push(F(svg(380,250,grid(G,10,(r,c)=>G[r][c]==='#'?'wall':fs.has(key(r,c))?(G[r][c]==='T'?'hit':'on'):key(r,c)in dist?'done':'',(r,c)=>G[r][c]==='#'?'':key(r,c)in dist?String(dist[key(r,c)]):G[r][c]==='T'?'T':'')),n));
+ d(new Set([key(0,0)]),'Start at the top-left. The queue holds the start, distance 0. Black cells are walls; the goal T is bottom-right.');
+ while(front.length){const nx=[];for(const[r,c]of front)for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=r+dr,b=c+dc;if(a<0||b<0||a>=R||b>=C||G[a][b]==='#'||key(a,b)in dist)continue;dist[key(a,b)]=layer+1;nx.push([a,b])}
+  layer++;front=nx;if(!front.length)break;const fs=new Set(front.map(([r,c])=>key(r,c)));
+  if(front.some(([r,c])=>G[r][c]==='T')){d(fs,`Layer ${layer} reaches T. Because BFS goes one layer at a time, ${layer} steps is the shortest possible path.`);break}
+  d(fs,`Layer ${layer}: ${front.length} new cell${front.length>1?'s':''} at distance ${layer}. Each is marked seen when it joins the queue.`)}
+ return fr},
+prefix(){const a=[1,2,1,2,1],k=3,fr=[],W=wd(a.length),m=new Map([[0,1]]);let s=0,cnt=0;
+ const d=(i,f,mh,n)=>fr.push(F(svg(W,206,lab(10,12,`nums, k = ${k}    running sum = ${s}    count = ${cnt}`)+row(a,44,f,{idx:true,ptr:i==null?[]:[{i,l:'i'}]})+lab(10,138,'prefix sums seen: sum → how many times')+row([...m].map(([x,c])=>`${x}:${c}`),150,mh,{w:56})),n));
+ d(null,null,()=>'on','Start with {0: 1}: the empty prefix has sum 0. A subarray i..j sums to k when prefix[j] − prefix[i−1] = k.');
+ a.forEach((x,i)=>{s+=x;const need=s-k,c=m.get(need)||0,keys=[...m.keys()];cnt+=c;
+  d(i,j=>j===i?'on':j<i?'done':'',j=>keys[j]===need?'hit':'',`Add ${x}: running sum ${s}. Earlier prefixes equal to ${s} − ${k} = ${need}? ${c?`${c} of them, so count += ${c} → ${cnt}.`:'None.'}`);
+  m.set(s,(m.get(s)||0)+1);const ks=[...m.keys()];d(i,j=>j===i?'on':j<i?'done':'',j=>ks[j]===s?'on':'',`Record prefix sum ${s} (seen ${m.get(s)} time${m.get(s)>1?'s':''}).`)});
+ d(null,()=>'done',()=>'',`Answer ${cnt}: [1,2], [2,1], [1,2], [2,1]. One pass, O(n), and it works with negative numbers too.`);return fr},
+llist(){const vals=[1,2,3,4],nx=[1,2,3,'R'],fr=[];let prev='L',cur=0;
+ const X=i=>i==='L'?10:i==='R'?430:90+i*85;
+ const d=(note,extra={})=>{let s=box(X('L'),60,'None','',56)+box(X('R'),60,'None','',56);
+  vals.forEach((v,i)=>{s+=box(X(i),60,v,i===cur?'on':i===prev?'done':'',56)});
+  vals.forEach((v,i)=>{const t=nx[i];if(t==='R'||(typeof t==='number'&&t>i))s+=`<line x1="${X(i)+56}" y1="80" x2="${X(t)-2}" y2="80" class="ln" marker-end="url(#la)"/>`;else{const a=X(i)+28,b=X(t)+28;s+=`<path d="M${a} 101 Q${(a+b)/2} 150 ${b} 102" class="ln" marker-end="url(#la)"/>`}});
+  const P={prev,cur,...extra};const g={};for(const[k,v]of Object.entries(P)){if(v==null)continue;(g[v]=g[v]||[]).push(k)}
+  for(const[v,l]of Object.entries(g))s+=tri(X(isNaN(+v)?v:+v)+28,60,l.join('='));
+  fr.push(F(svg(500,170,`<defs><marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`+s),note))};
+ d('Start: prev = None, cur = the head. Every arrow points right. Goal: make every arrow point left.');
+ while(cur!=='R'){const nxt=nx[cur];d(`Save nxt = ${nxt==='R'?'None':'node '+vals[nxt]} first, or we lose the rest of the list.`,{nxt});
+  nx[cur]=prev;d(`Flip: node ${vals[cur]} now points to ${prev==='L'?'None':'node '+vals[prev]}.`,{nxt});
+  prev=cur;cur=nxt;d(`Step forward: prev = node ${vals[prev]}, cur = ${cur==='R'?'None':'node '+vals[cur]}.`)}
+ d(`cur is None, so stop. prev = node ${vals[prev]} is the new head. O(n) time, O(1) extra space.`);return fr},
+dp(){const a=[2,7,9,3,1],dp=Array(a.length).fill(''),fr=[],W=wd(a.length);
+ const d=(i,f,g,n)=>fr.push(F(svg(W,206,lab(10,12,'money in each house (no two neighbours)')+row(a,44,f,{idx:true,ptr:i==null?[]:[{i,l:'i'}]})+lab(10,138,'dp[i] = best total using houses 0..i')+row(dp,150,g)),n));
+ d(null,()=>'',()=>'','State: dp[i] = the most money from houses 0..i. Choice at each house: skip it (dp[i−1]) or rob it (nums[i] + dp[i−2]).');
+ a.forEach((x,i)=>{const skip=i>0?dp[i-1]:0,take=x+(i>1?dp[i-2]:0);dp[i]=Math.max(skip,take);
+  d(i,j=>j===i?'on':j===i-1?'x':'',j=>j===i?'hit':j===i-1||j===i-2?'on':'',`House ${i}: skip it → ${skip}${i>0?` (dp[${i-1}])`:''}. Rob it → ${x}${i>1?` + dp[${i-2}] = ${take}`:` = ${take}`}. dp[${i}] = ${dp[i]}.`)});
+ d(null,()=>'',j=>j===a.length-1?'hit':'',`Answer dp[${a.length-1}] = ${dp[a.length-1]} (houses 0, 2 and 4: 2 + 9 + 1). Each cell used only the two before it, so two variables would do: O(1) space.`);return fr},
+bsearch(){const a=[1,3,5,7,9,11,13,15,17],t=15,fr=[],W=wd(a.length);let lo=0,hi=a.length-1;
+ const d=(mid,f,n)=>fr.push(F(svg(W,124,lab(10,12,`sorted, looking for ${t}`)+row(a,44,f,{idx:true,ptr:ptrs({lo,mid,hi})})),n));
+ while(lo<=hi){const mid=(lo+hi)>>1;
+  if(a[mid]===t){d(mid,i=>i===mid?'hit':i<lo||i>hi?'done':'on',`a[${mid}] = ${t}. Found in ${fr.length+1} looks, where a scan could take ${a.length}.`);break}
+  if(a[mid]<t){d(mid,i=>i===mid?'hit':i<lo||i>hi?'done':'on',`mid = ${mid}, a[mid] = ${a[mid]} is less than ${t}. Everything up to mid is too small: lo = ${mid+1}.`);lo=mid+1}
+  else{d(mid,i=>i===mid?'hit':i<lo||i>hi?'done':'on',`a[mid] = ${a[mid]} is more than ${t}. Everything from mid on is too big: hi = ${mid-1}.`);hi=mid-1}}
+ return fr},
+quick(){const a=[7,2,9,4,3,8,5],hi=a.length-1,fr=[],W=wd(a.length),pv=a[hi];let i=0;
+ const d=(j,n)=>fr.push(F(svg(W,124,lab(10,12,`partition around pivot ${pv}: mint = smaller, grey = bigger`)+row(a,44,k=>k===hi?'hit':k<i?'on':j!=null&&k<j?'done':'',{idx:true,ptr:ptrs({i,j})})),n));
+ d(0,`Pivot = last element, ${pv}. i marks where the next small number goes. j scans left to right.`);
+ for(let j=0;j<hi;j++){if(a[j]<pv){const x=a[j];[a[i],a[j]]=[a[j],a[i]];i++;d(j+1,`${x} < ${pv}: swap it to position ${i-1} and move i to ${i}.`)}else d(j+1,`${a[j]} ≥ ${pv}: leave it where it is, just move j.`)}
+ [a[i],a[hi]]=[a[hi],a[i]];
+ fr.push(F(svg(W,124,lab(10,12,'pivot placed')+row(a,44,k=>k===i?'hit':k<i?'on':'done',{idx:true,ptr:[{i,l:'pivot'}]})),`Swap the pivot into position ${i}. Left of it is smaller, right is bigger, so ${pv} is in its final place. Now recurse on each side.`));
+ return fr},
+heap(){const a=[5,1,9,3,7,8,2],k=3,h=[],fr=[],W=wd(a.length);
+ const d=(i,hh,n)=>fr.push(F(svg(W,206,lab(10,12,`nums, keep the ${k} largest`)+row(a,44,j=>j===i?'on':i!=null&&j<i?'done':'',{idx:true,ptr:i==null?[]:[{i,l:'x'}]})+lab(10,138,`min-heap (root = smallest, on the left), size ≤ ${k}`)+row([...h].sort((p,q)=>p-q),150,j=>j===0?hh:'')),n));
+ d(null,'','A min-heap always shows its smallest item first. If we keep only k items, the root is the weakest of our top k.');
+ a.forEach((x,i)=>{h.push(x);if(h.length>k){d(i,'hit',`Push ${x}. Now ${h.length} items, one too many: pop the root.`);h.sort((p,q)=>p-q).shift();d(i,'on',`Popped. The heap holds the top ${k} so far.`)}else d(i,'on',`Push ${x}. Size ${h.length}, fine.`)});
+ d(null,'on',`Done: the ${k} largest are ${[...h].sort((p,q)=>q-p).join(', ')}, and the root ${Math.min(...h)} is the ${k}rd largest. O(n log k).`);return fr}
+};
+
+const lldFig=`<figure><svg viewBox="0 0 520 300" role="img" aria-label="ParkingLot holds many Spots; each Spot holds at most one Vehicle; a dict maps plate to Spot">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="10" y="20" width="220" height="130" rx="10" class="b on"/><text x="24" y="46" class="v on">ParkingLot</text>
+<text x="24" y="74" class="i" style="fill:#0a0a0a">spots: list[Spot]</text><text x="24" y="94" class="i" style="fill:#0a0a0a">where: dict plate → Spot</text>
+<text x="24" y="122" class="i" style="fill:#0a0a0a">park(plate, kind) → spot id</text><text x="24" y="140" class="i" style="fill:#0a0a0a">leave(plate)</text>
+<rect x="300" y="20" width="210" height="110" rx="10" class="b"/><text x="314" y="46" class="v">Spot</text>
+<text x="314" y="74" class="i">id, size, car</text><text x="314" y="98" class="i">free() → bool</text>
+<rect x="300" y="190" width="210" height="90" rx="10" class="b"/><text x="314" y="216" class="v">Vehicle</text>
+<text x="314" y="244" class="i">plate, kind</text><text x="314" y="264" class="i">bike / car / truck</text>
+<line x1="230" y1="70" x2="298" y2="70" class="ln" marker-end="url(#ar)"/><text x="236" y="62" class="i">holds 1..n</text>
+<line x1="405" y1="130" x2="405" y2="188" class="ln" marker-end="url(#ar)" stroke-dasharray="5 4"/><text x="414" y="164" class="i">parked: 0 or 1</text>
+<line x1="120" y1="150" x2="298" y2="230" class="ln" marker-end="url(#ar)" stroke-dasharray="5 4"/><text x="130" y="210" class="i">find by plate in O(1)</text>
+</svg><figcaption>Nouns become classes, verbs become methods on the class that owns the data. The dict lets leave() skip a full scan.</figcaption></figure>`;
+
+/* ---------- patterns ---------- */
+const P=[
+{id:'hash',day:'Day 1',name:'Hash map lookups',prob:'Two Sum (LeetCode 1)',demo:'twoSum',
+ when:['You need a pair, a duplicate, or a count of how often things appear','The brute force has two nested loops comparing everything with everything','Words like anagram, frequency, first unique, seen before'],
+ approach:['Ask: can the same element be used twice? Is there always exactly one answer? Can numbers be negative?','Say the brute force first: two loops, O(n²) time, O(1) space.','Name the bottleneck: the inner loop only searches for one value. Searching is what a dict is fast at.'],
+ build:['Brute force: try every pair i < j. That is O(n²).','Notice that for each x you only ask one question: have I already seen target − x?','A dict answers "have I seen it" in O(1). Store value → index as you go, so one pass is enough.'],
+ better:'O(n) is the best possible, because every number must be looked at once. If memory were tight, you could sort (value, index) pairs and use two pointers: O(n log n) time, no dict.',
+ why:[['Why check the map before storing x?','So x cannot pair with itself. With nums = [5] and target 10, storing first would wrongly return [0, 0].'],['Why is a dict lookup O(1)?','The key is hashed straight to a bucket, so there is no scanning. That is O(1) on average; with many collisions it can degrade to O(n), which is rare.'],['Why a dict and not a set?','We must return indices. A set only says whether a value was seen; the dict also remembers where.'],['Why not sort first?','Sorting costs O(n log n) and scrambles the indices. The dict is faster and keeps them.']],
+ bugs:['Storing x before checking, which pairs a number with itself','Returning the values when the question asks for indices'],
+ time:'O(n)',space:'O(n)',
+ code:`def two_sum(nums, target):
+    seen = {}                     # value -> index
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return [seen[need], i]
+        seen[x] = i
+    return []`,
+ q:[['1','Two Sum','Store value → index; look up target − x before storing x.'],['242','Valid Anagram','Count letters of both with a dict or collections.Counter and compare.'],['49','Group Anagrams','Use the sorted word (or a 26-count tuple) as the dict key.'],['387','First Unique Character in a String','Count everything first, then scan again for the first count of 1.']]},
+{id:'twoptr',day:'Day 1',name:'Two pointers',prob:'Two Sum II, sorted input (LeetCode 167)',demo:'twoPtr',
+ when:['The array is sorted, or you compare the two ends','Palindromes, reversing, merging two sorted lists','You are asked for O(1) extra space'],
+ approach:['Ask: is the input sorted? Is the answer 1-indexed (LeetCode 167 is)?','Draw the array with L at the start and R at the end, and say what each move means.','State the rule that keeps it correct: the answer is never outside [L, R].'],
+ build:['Brute force: all pairs, O(n²).','Because it is sorted: if the sum is too small, only moving L right helps; if it is too big, only moving R left helps.','Every step rules out one number for good, so at most n steps.'],
+ better:'O(n) time and O(1) space beats the hash map here, because the sorting is already done for you. Binary searching for each partner would be O(n log n), which is slower.',
+ why:[['Why is it safe to move L when the sum is too small?','a[L] plus the largest remaining number a[R] is still too small, so a[L] pairs with nothing that is left. Dropping it loses no answer.'],['Why l < r and not l <= r?','l == r would use the same element twice.'],['Why not use the hash map from pattern 1?','It works, but costs O(n) memory. Sorted input lets you do it with O(1) memory.']],
+ bugs:['Using <= and pairing an element with itself','Using this on unsorted input, where the moves are no longer safe'],
+ time:'O(n)',space:'O(1)',
+ code:`def two_sum_sorted(a, target):
+    l, r = 0, len(a) - 1
+    while l < r:
+        s = a[l] + a[r]
+        if s == target:
+            return [l, r]
+        if s < target:
+            l += 1
+        else:
+            r -= 1
+    return []`,
+ q:[['167','Two Sum II','Exactly the animation.'],['125','Valid Palindrome','Skip characters that are not letters or digits, compare lowercased ends, move inward.'],['344','Reverse String','Swap the ends and move both pointers inward.'],['11','Container With Most Water','Area = width × shorter wall. Always move the shorter wall.']]},
+{id:'window',day:'Day 1',name:'Sliding window',prob:'Longest Substring Without Repeating Characters (LeetCode 3)',demo:'window',
+ when:['Longest or shortest substring or subarray that satisfies a rule','The rule is about a contiguous block','The brute force checks every substring'],
+ approach:['Ask: which characters can appear? Can the string be empty?','Say what makes a window valid (no repeats) and what you track inside it (a set).','Describe the loop: grow R every step, shrink L only while the window is invalid.'],
+ build:['Brute force: every start, every end, check for repeats. O(n²) or worse.','Keep a window [L..R] that is always valid, and grow R one step at a time.','When s[R] breaks the rule, move L right until it is valid again. Each index enters and leaves once: O(n).'],
+ better:'Store each letter\'s last index in a dict. On a repeat, jump L to max(L, last[ch] + 1) instead of stepping. The max matters: in "abba", the second "a" was last seen before L, and jumping back would break the window. Still O(n), with fewer steps.',
+ why:[['Why is it O(n) with a while loop inside a for loop?','L only moves forward and never passes R. Over the whole run L moves at most n times, so all the inner loops together add up to n.'],['Why a set?','We need "is this letter already in the window" in O(1). A list would make each check O(window size).'],['Why not check every substring?','There are about n²/2 substrings and each check costs more. The window reuses the work from the previous step.']],
+ bugs:['Updating best before the window is valid again','Using if instead of while when shrinking'],
+ time:'O(n)',space:'O(k), k = distinct letters',
+ code:`def longest_unique(s):
+    seen = set()
+    l = best = 0
+    for r, ch in enumerate(s):
+        while ch in seen:         # shrink until valid
+            seen.remove(s[l])
+            l += 1
+        seen.add(ch)
+        best = max(best, r - l + 1)
+    return best`,
+ q:[['3','Longest Substring Without Repeating Characters','Exactly the animation.'],['643','Maximum Average Subarray I','Fixed window of size k: add the new number, subtract the one leaving.'],['567','Permutation in String','Fixed window of len(s1) with letter counts; compare counts.'],['424','Longest Repeating Character Replacement','The window is valid while length − (most common letter count) ≤ k.']]},
+{id:'stack',day:'Day 1',name:'Stack',prob:'Valid Parentheses (LeetCode 20)',demo:'stack',
+ when:['Matching pairs: brackets, tags','The most recent unmatched thing matters','Undo, evaluating an expression, next greater element'],
+ approach:['Ask: which bracket types appear? Can other characters appear?','Trace "([)]" by hand: the counts balance but it is invalid. That shows why counting alone fails.','Say the rule: a close must match the most recent unmatched open.'],
+ build:['Brute force: keep deleting "()" pairs until nothing changes. O(n²).','The bracket that must close next is always the most recent open one.','Push opens. On a close, the top must be its partner: pop it. Valid if the stack ends empty.'],
+ better:'O(n) is the best possible, because every character must be read. With only one bracket type, a single counter would do it in O(1) space.',
+ why:[['Why not just count opens and closes?','"([)]" has equal counts but the wrong order. The stack remembers order; a counter cannot.'],['Why check "not stack" before reading the top?','A string starting with ")" would crash on an empty list.'],['Why return "not stack" at the end?','Leftover opens such as "((" were never closed.']],
+ bugs:['Forgetting the empty-stack check on a close','Returning True without checking for leftover opens'],
+ time:'O(n)',space:'O(n)',
+ code:`def is_valid(s):
+    pair = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in s:
+        if ch in pair:            # closing bracket
+            if not stack or stack[-1] != pair[ch]:
+                return False
+            stack.pop()
+        else:
+            stack.append(ch)
+    return not stack`,
+ q:[['20','Valid Parentheses','Exactly the animation.'],['1047','Remove All Adjacent Duplicates in String','If the top equals the new letter, pop; else push.'],['155','Min Stack','Push (value, min so far) pairs so getMin is O(1).'],['739','Daily Temperatures','Keep a stack of indices with falling temperatures; pop when a warmer day arrives.']]},
+{id:'substr',day:'Day 2',name:'Substring search',prob:'Find the first occurrence of a pattern (LeetCode 28)',demo:'substr',
+ when:['"Is t a substring of s", "find the pattern in the text"','On paper you may not be allowed to use in or find()'],
+ approach:['Ask: may I use built-ins? On paper, assume not. What if the pattern is empty (return 0)?','Explain the picture: slide the pattern along the text, one start at a time.','Point out that only n − m + 1 starting positions exist.'],
+ build:['Line the pattern up at each start i.','Compare letters left to right. Stop at the first mismatch and slide by one.','Worst case O(n·m). Say that KMP or a rolling hash makes it O(n + m), and offer to write it if they want.'],
+ better:'KMP precomputes, for each prefix of the pattern, how far it can shift after a mismatch without re-reading the text: O(n + m). Rabin-Karp compares rolling hashes in O(1) per shift. Name both; write the simple version unless asked.',
+ why:[['Why range(n − m + 1)?','A start later than n − m leaves fewer than m letters, so the pattern cannot fit.'],['Why is the worst case O(n·m)?','Text "aaaa…a" and pattern "aa…ab": at every shift you match almost the whole pattern before the last letter fails.'],['Why not just text.find(pat)?','Fine in real code, but the round tests whether you can write the loop. Say you would use the built-in at work.']],
+ bugs:['An off-by-one in the range that skips the last position','Not resetting j for each new start'],
+ time:'O(n·m)',space:'O(1)',
+ code:`def find(text, pat):
+    n, m = len(text), len(pat)
+    for i in range(n - m + 1):
+        j = 0
+        while j < m and text[i + j] == pat[j]:
+            j += 1
+        if j == m:
+            return i
+    return -1`,
+ q:[['28','Find the Index of the First Occurrence in a String','Exactly the animation. Write it without using find().'],['392','Is Subsequence','Different from substring: letters in order, gaps allowed. Two pointers.'],['14','Longest Common Prefix','Compare column by column until a word runs out or letters differ.'],['459','Repeated Substring Pattern','Trick: s repeats if s is inside (s + s) with the first and last letters removed.']]},
+{id:'palin',day:'Day 2',name:'Expand around the centre',prob:'Longest Palindromic Substring (LeetCode 5)',demo:'palin',
+ when:['Palindromic substrings','Something mirrors around a middle'],
+ approach:['Ask: return the string or its length? Does case matter?','Show the two kinds of centre with "aba" (a letter) and "abba" (a gap).','Write a small helper expand(l, r) that returns the ends; it keeps the main loop short.'],
+ build:['Brute force: every substring, check each one. O(n³).','A palindrome mirrors around its centre. There are 2n − 1 centres: each letter (odd length) and each gap (even length).','From each centre, expand while the two ends match. O(n²) time, O(1) space.'],
+ better:'Manacher\'s algorithm reaches O(n) by reusing mirrored results, but it is rarely expected: mention the name only. A DP table also gives O(n²), but uses O(n²) memory, so expanding is better.',
+ why:[['Why 2n − 1 centres?','n letters for odd lengths plus n − 1 gaps for even lengths.'],['Why is the length r − l − 1?','The loop stops one step past the palindrome on both sides, so the real ends are l + 1 and r − 1.'],['Why not dynamic programming?','Same O(n²) time but O(n²) memory. Expanding uses O(1).']],
+ bugs:['Forgetting even-length centres ("abba" is never found)','Slicing with the values l and r had when the loop stopped'],
+ time:'O(n²)',space:'O(1)',
+ code:`def longest_palindrome(s):
+    best = ""
+    for c in range(len(s)):
+        for l, r in ((c, c), (c, c + 1)):   # odd, even centre
+            while l >= 0 and r < len(s) and s[l] == s[r]:
+                l -= 1
+                r += 1
+            if r - l - 1 > len(best):
+                best = s[l + 1:r]
+    return best`,
+ q:[['5','Longest Palindromic Substring','Exactly the animation.'],['647','Palindromic Substrings','Same expansion, but count every match instead of keeping the longest.'],['680','Valid Palindrome II','Two pointers; at the first mismatch, try skipping the left or the right letter.'],['409','Longest Palindrome','Count letters: use all even counts, and one odd letter can sit in the middle.']]},
+{id:'sort',day:'Day 2',name:'Custom sort order',prob:'Largest Number (LeetCode 179)',demo:'largest',
+ when:['"Arrange these to make the largest or smallest"','The order depends on how two items combine, not on their value alone'],
+ approach:['Ask: can there be zeros? Should the answer be a string?','Show why sorting by value fails, using [3, 30].','State the comparison rule and give one example out loud before coding.'],
+ build:['Sorting by value fails: 30 > 3, but "3" must come first because "330" > "303".','Decide the order of any two strings a and b by comparing a + b with b + a.','Sort with that rule, join, and handle the all-zeros case.'],
+ better:'O(n log n) comparisons, each costing O(length of the strings). That is the best a comparison sort can do, so there is nothing to optimise further. Saying so is a good answer.',
+ why:[['Why compare a + b with b + a?','It directly asks which of the two orders makes the bigger number, which is exactly the goal.'],['Is this rule consistent enough to sort with?','Yes: it is transitive (if ab ≥ ba and bc ≥ cb, then ac ≥ ca), which is a known result. You can say that without proving it.'],['Why the "0" check at the end?','[0, 0] would join to "00"; the expected answer is "0".']],
+ bugs:['Sorting the integers instead of their strings','Missing the all-zeros case'],
+ time:'O(n log n)',space:'O(n)',
+ code:`from functools import cmp_to_key
+
+def largest_number(nums):
+    s = [str(x) for x in nums]
+    def cmp(a, b):
+        if a + b > b + a:
+            return -1             # a goes first
+        if a + b < b + a:
+            return 1
+        return 0
+    s.sort(key=cmp_to_key(cmp))
+    out = "".join(s)
+    return "0" if out[0] == "0" else out`,
+ q:[['179','Largest Number','Exactly the animation.'],['56','Merge Intervals','Sort by start, then merge each interval into the last one if they overlap.'],['451','Sort Characters By Frequency','Count with Counter, sort letters by count, descending.'],['1356','Sort Integers by The Number of 1 Bits','key = (bin(x).count("1"), x).']]},
+{id:'grid',day:'Day 2',name:'Grid search with backtracking',prob:'Word Search (LeetCode 79)',demo:'word',
+ when:['A grid of letters or cells, and a path through it','"Search a word in a matrix"','Try a choice, recurse, then undo it'],
+ approach:['Ask: can a cell be reused? Only 4 directions, or diagonals too? How big are the board and word?','Draw the board, trace one path by hand and show one dead end.','Name the three parts of backtracking: choose, explore, un-choose.'],
+ build:['Try every cell as the start.','From a cell matching word[k], recurse into its 4 neighbours looking for word[k+1].','Mark the cell used before recursing and restore it afterwards. That restore is the backtrack.'],
+ better:'Prune before searching: if the board has fewer copies of some letter than the word needs, return False at once. Starting from whichever end of the word is rarer on the board also cuts branches.',
+ why:[['Why mark the cell with "#"?','So one path cannot use it twice. A seen set also works, but marking in place costs no extra memory.'],['Why restore it afterwards?','A different path, from the same start or another one, may still need that cell.'],['Why DFS and not BFS?','We follow one path and undo it on failure. Recursion does that naturally; BFS would have to store every partial path.'],['Could recursion depth be a problem?','Depth is at most the word length, so Python\'s default limit of about 1000 is fine.']],
+ bugs:['Forgetting to restore the cell','Reading board[r][c] before checking the bounds'],
+ time:'O(R·C·4^L)',space:'O(L) recursion',
+ code:`def exist(board, word):
+    R, C = len(board), len(board[0])
+
+    def dfs(r, c, k):
+        if k == len(word):
+            return True
+        if r < 0 or c < 0 or r >= R or c >= C or board[r][c] != word[k]:
+            return False
+        board[r][c] = "#"         # mark used
+        found = (dfs(r + 1, c, k + 1) or dfs(r - 1, c, k + 1) or
+                 dfs(r, c + 1, k + 1) or dfs(r, c - 1, k + 1))
+        board[r][c] = word[k]     # backtrack
+        return found
+
+    return any(dfs(r, c, 0) for r in range(R) for c in range(C))`,
+ q:[['79','Word Search','Exactly the animation.'],['200','Number of Islands','For each "1" you find, DFS to sink its whole island and count one.'],['733','Flood Fill','DFS from the start cell, recolouring cells of the original colour.'],['695','Max Area of Island','Same as islands, but DFS returns the number of cells it sank.']]},
+{id:'bfs',day:'Day 2',name:'Breadth-first search',prob:'Shortest path in a grid (like LeetCode 1091)',demo:'bfs',
+ when:['Minimum steps or shortest path, where every step costs the same','Something spreads level by level: rotting oranges, fire','A graph given as edges, or a grid'],
+ approach:['Ask: 4 or 8 directions? Can the start or goal be blocked? What to return if it is unreachable?','Say it out loud: "shortest, with equal step costs, means BFS".','Draw the layers spreading out: distance 0, then 1, then 2.'],
+ build:['DFS finds a path, but not necessarily the shortest one.','BFS visits everything 1 step away, then 2, then 3. A queue keeps that order.','Mark a cell seen when you push it, so nothing is queued twice. O(R·C).'],
+ better:'Searching from both ends at once (bidirectional BFS) shrinks the work on large open grids. If steps had different costs, switch to Dijkstra with a heap.',
+ why:[['Why a deque and not a list?','list.pop(0) shifts every element, which is O(n). deque.popleft() is O(1).'],['Why mark seen when pushing, not when popping?','Otherwise the same cell can be queued many times before it is popped, wasting time and memory.'],['Why is the first arrival at the goal the shortest?','BFS finishes every distance-d cell before any distance-(d + 1) cell.']],
+ bugs:['Marking cells seen only when popped','Missing the bounds or wall check'],
+ time:'O(R·C)',space:'O(R·C)',
+ code:`from collections import deque
+
+def shortest(grid, start, goal):
+    R, C = len(grid), len(grid[0])
+    q = deque([(start, 0)])
+    seen = {start}
+    while q:
+        (r, c), d = q.popleft()
+        if (r, c) == goal:
+            return d
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if (0 <= nr < R and 0 <= nc < C and grid[nr][nc] != "#"
+                    and (nr, nc) not in seen):
+                seen.add((nr, nc))
+                q.append(((nr, nc), d + 1))
+    return -1`,
+ q:[['1091','Shortest Path in Binary Matrix','BFS with 8 directions; the answer counts cells, so start at 1.'],['994','Rotting Oranges','Put every rotten orange in the queue first, then BFS by minutes.'],['200','Number of Islands','Solve it again with BFS instead of DFS.'],['127','Word Ladder','Each word is a node; neighbours differ by one letter. Harder, only if time.']]},
+{id:'prefix',day:'Day 2',name:'Prefix sums',prob:'Subarray Sum Equals K (LeetCode 560)',demo:'prefix',
+ when:['Count or find subarrays with a given sum','Negative numbers are allowed, so a sliding window will not work','Many "sum of range i..j" questions on the same array'],
+ approach:['Ask: can numbers be negative? If not, a sliding window also works.','Write the identity: sum(i..j) = prefix[j] − prefix[i − 1].','So for each running sum s, count the earlier prefixes equal to s − k.'],
+ build:['Brute force: every start and end with a running total: O(n²).','Any subarray\'s sum is the difference of two prefix sums.','Walk once, keep a dict of how often each prefix sum appeared, and add the count of s − k. O(n).'],
+ better:'O(n) time and O(n) space is the best for counting. For "sum of range i..j" asked many times, precompute the prefix array once and answer each question in O(1).',
+ why:[['Why start the dict with {0: 1}?','The empty prefix has sum 0. Without it, a subarray starting at index 0 whose sum is k would be missed.'],['Why not a sliding window?','With negative numbers, growing the window can shrink the sum, so you cannot tell which side to move.'],['Why count before recording s?','When k = 0, recording s first would match the current prefix with itself, which counts an empty subarray.']],
+ bugs:['Forgetting the {0: 1} seed','Recording s before counting'],
+ time:'O(n)',space:'O(n)',
+ code:`from collections import defaultdict
+
+def subarray_sum(nums, k):
+    seen = defaultdict(int)
+    seen[0] = 1                   # empty prefix
+    s = count = 0
+    for x in nums:
+        s += x
+        count += seen[s - k]
+        seen[s] += 1
+    return count`,
+ q:[['560','Subarray Sum Equals K','Exactly the animation.'],['303','Range Sum Query - Immutable','Precompute prefix sums once; each query is prefix[r + 1] − prefix[l].'],['724','Find Pivot Index','Pivot where left sum == total − left sum − nums[i].'],['238','Product of Array Except Self','A prefix product pass, then a suffix product pass, no division.']]},
+{id:'llist',day:'Day 2',name:'Linked list pointers',prob:'Reverse Linked List (LeetCode 206)',demo:'llist',
+ when:['Reverse, merge, find the middle, detect a cycle','You can only move forward with .next','O(1) extra space is asked for'],
+ approach:['Ask: singly linked? Can the list be empty or have one node?','Draw boxes and arrows and move the pointers on paper before coding.','Name your three pointers: prev, cur and nxt, where nxt is saved before a link is cut.'],
+ build:['Brute force: copy the values into a list, reverse it, rebuild: O(n) extra space.','Each node\'s arrow only needs to point backwards instead of forwards.','Walk once: save next, flip the arrow, step both pointers. O(n) time, O(1) space.'],
+ better:'A recursive version is shorter but uses O(n) stack space, and a long list can hit Python\'s recursion limit, so the loop is the safer answer.',
+ why:[['Why save nxt first?','Flipping cur.next destroys the only link to the rest of the list.'],['Why return prev and not cur?','When the loop ends, cur is None and prev is the old tail, which is the new head.'],['How do fast and slow pointers find the middle?','Fast moves 2 steps for every 1 of slow. When fast reaches the end, slow is halfway.']],
+ bugs:['Losing the rest of the list by not saving next','Returning the old head, which is now the tail'],
+ time:'O(n)',space:'O(1)',
+ code:`class Node:
+    def __init__(self, val, nxt=None):
+        self.val, self.next = val, nxt
+
+def reverse(head):
+    prev, cur = None, head
+    while cur:
+        nxt = cur.next            # save the rest
+        cur.next = prev           # flip the arrow
+        prev, cur = cur, nxt      # step forward
+    return prev`,
+ q:[['206','Reverse Linked List','Exactly the animation.'],['876','Middle of the Linked List','Slow moves 1, fast moves 2; return slow when fast runs out.'],['141','Linked List Cycle','If there is a cycle, fast eventually lands on slow.'],['21','Merge Two Sorted Lists','Start from a dummy node and always attach the smaller head.']]},
+{id:'dp',day:'Day 2',name:'Dynamic programming, first steps',prob:'House Robber (LeetCode 198)',demo:'dp',
+ when:['"Maximum", "minimum" or "number of ways"','A choice at each step, where earlier choices limit later ones','A recursive brute force solves the same small problem again and again'],
+ approach:['Ask: can the list be empty? Can values be zero?','Define the state in words before any code: dp[i] = the best total using houses 0..i.','Write the choice: skip house i (dp[i − 1]) or rob it (nums[i] + dp[i − 2]).'],
+ build:['Brute force: try rob or skip for every house: 2ⁿ options.','The best up to house i depends only on the best up to i − 1 and i − 2, so the same answers repeat.','Fill a table from left to right, each cell from the two before it. O(n).'],
+ better:'Only the last two cells are ever read, so keep two variables instead of the whole table: O(1) space. Mention this after the table version works.',
+ why:[['Why not be greedy and take the biggest house first?','With [3, 4, 3], greedy takes 4 and then cannot take either 3, ending at 4. Robbing both 3s gives 6. A locally best choice can block a better total, so DP compares both options at every house.'],['Why does dp[i] only need i − 1 and i − 2?','Robbing house i forbids house i − 1, so the best before it is dp[i − 2]. Skipping house i leaves dp[i − 1].'],['Top-down or bottom-up?','Both are O(n). Bottom-up avoids recursion limits; top-down with @lru_cache is quicker to write. Either is fine if you explain it.']],
+ bugs:['Wrong first cells (dp[0] and dp[1])','Reading dp[i − 2] when i < 2'],
+ time:'O(n)',space:'O(n), or O(1) with two variables',
+ code:`def rob(nums):
+    if not nums:
+        return 0
+    dp = [0] * len(nums)
+    dp[0] = nums[0]
+    for i in range(1, len(nums)):
+        take = nums[i] + (dp[i - 2] if i >= 2 else 0)
+        dp[i] = max(dp[i - 1], take)
+    return dp[-1]`,
+ q:[['70','Climbing Stairs','ways(n) = ways(n − 1) + ways(n − 2), the same shape as this animation.'],['198','House Robber','Exactly the animation; then rewrite it with two variables.'],['53','Maximum Subarray','Best ending here = max(x, best ending before + x).'],['322','Coin Change','dp[a] = min over coins c of dp[a − c] + 1. Harder, only if time.']]},
+{id:'bsearch',day:'Day 3',name:'Binary search',prob:'Binary Search (LeetCode 704)',demo:'bsearch',
+ when:['Sorted input, and you look for a value or a boundary','"Smallest x for which a condition holds" (search on the answer)','Very large n, up to a billion'],
+ approach:['Ask: are there duplicates? Return any match, or the first one?','State the rule that keeps it correct: if t exists, it is inside [lo, hi].','Test the loop on a 1-element and a 2-element array before saying you are done.'],
+ build:['A scan is O(n).','Look at the middle. If it is too small, the answer is to its right; otherwise to its left. Half the range is gone each step.','Loop while lo ≤ hi. Most bugs are off-by-one, so test with 1 and 2 elements.'],
+ better:'O(log n) is the best possible on sorted data. For the first matching position, keep searching left after a match. Python\'s bisect module does this in one line.',
+ why:[['Why lo <= hi and not lo < hi?','With lo == hi there is still one unchecked element.'],['Why mid + 1 and mid − 1?','mid is already checked. Without the ±1 the range might never shrink, and the loop runs forever.'],['Why (lo + hi) // 2?','In Python it is safe because integers do not overflow. In Java or C++, write lo + (hi − lo) / 2 to avoid overflow. Saying this shows depth.']],
+ bugs:['An endless loop from writing lo = mid','Starting with hi = len(a) instead of len(a) − 1'],
+ time:'O(log n)',space:'O(1)',
+ code:`def binary_search(a, t):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == t:
+            return mid
+        if a[mid] < t:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1`,
+ q:[['704','Binary Search','Exactly the animation.'],['35','Search Insert Position','Same loop; when it ends, lo is where t would go.'],['33','Search in Rotated Sorted Array','One half around mid is always sorted; check whether t lies in it.'],['875','Koko Eating Bananas','Binary search on the speed, checking if each speed finishes in time.']]},
+{id:'quick',day:'Day 3',name:'Quick sort',prob:'Write quick sort (LeetCode 912)',demo:'quick',
+ when:['"Implement a sort" without sorted()','Kth largest: quickselect uses the same partition','You will be asked about average versus worst case'],
+ approach:['Ask: in place? Does it need to be stable? Are there many duplicates?','Explain partition with a drawing before writing any code.','Write partition and the recursion as two functions; it reads more cleanly.'],
+ build:['Pick a pivot, here the last element.','Partition: j walks across; anything smaller than the pivot is swapped to the front, at position i.','Put the pivot at i and recurse on both sides. Average O(n log n); worst O(n²) on sorted input with a bad pivot.'],
+ better:'A random pivot makes the O(n²) case very unlikely. A three-way partition (smaller, equal, bigger) handles many duplicates. Python\'s own sorted() is Timsort: O(n log n) worst case and stable.',
+ why:[['Why is the worst case O(n²)?','If the pivot is always the smallest or largest, each split removes only one element: n + (n − 1) + … steps.'],['Quick sort or merge sort?','Quick sort is in place and fast in practice. Merge sort is O(n log n) even in the worst case and stable, but needs O(n) extra memory.'],['Is quick sort stable?','No. Swaps can move equal elements past each other.']],
+ bugs:['Recursing on [lo, p] instead of [lo, p − 1], which never ends','Forgetting the final pivot swap'],
+ time:'O(n log n) average',space:'O(log n) recursion on average, O(n) in the worst case',
+ code:`def partition(a, lo, hi):
+    pivot, i = a[hi], lo
+    for j in range(lo, hi):
+        if a[j] < pivot:
+            a[i], a[j] = a[j], a[i]
+            i += 1
+    a[i], a[hi] = a[hi], a[i]
+    return i
+
+def quick_sort(a, lo=0, hi=None):
+    if hi is None:
+        hi = len(a) - 1
+    if lo < hi:
+        p = partition(a, lo, hi)
+        quick_sort(a, lo, p - 1)
+        quick_sort(a, p + 1, hi)
+    return a`,
+ q:[['912','Sort an Array','Write quick sort yourself; use a random pivot to avoid the worst case.'],['215','Kth Largest Element in an Array','Quickselect: partition, then recurse only into the side that holds k.'],['75','Sort Colors','Three-way partition with low, mid and high pointers.']]},
+{id:'heap',day:'Day 3',name:'Heap for top k',prob:'Kth Largest Element (LeetCode 215)',demo:'heap',
+ when:['"Top k", "k largest", "k closest"','You repeatedly need the smallest or largest so far','Merging k sorted lists'],
+ approach:['Ask: is k always at most n? Do duplicates count separately?','Say why you will not sort: you only need k items, not all n in order.','Explain the min-heap root as "the weakest member of my top k".'],
+ build:['Sorting everything is O(n log n).','Keep only k items in a min-heap. Its root is the smallest of your top k.','Push each number; if the size passes k, pop the root. O(n log k).'],
+ better:'Quickselect averages O(n) but can hit O(n²). heapq.nlargest(k, nums) is the heap version in one line. For a stream of numbers that never ends, only the heap works.',
+ why:[['Why a min-heap for the k largest?','We need to throw out the smallest of our current top k quickly, and the min-heap keeps it at the root.'],['Why O(n log k)?','Each push or pop costs log of the heap size, and the size never passes k.'],['How do you get a max-heap in Python?','heapq is min-only, so push negative numbers and negate them when you pop.']],
+ bugs:['Using a max-heap and throwing away the wrong end','Forgetting heapq only gives a min-heap'],
+ time:'O(n log k)',space:'O(k)',
+ code:`import heapq
+
+def k_largest(nums, k):
+    h = []
+    for x in nums:
+        heapq.heappush(h, x)
+        if len(h) > k:
+            heapq.heappop(h)      # drop the smallest
+    return h                      # h[0] is the kth largest`,
+ q:[['215','Kth Largest Element in an Array','Exactly the animation; return h[0].'],['347','Top K Frequent Elements','Counter, then a heap of (count, value).'],['973','K Closest Points to Origin','Max-heap of size k on distance (push negative distances).']]},
+{id:'lld',day:'Day 3',name:'Class design',prob:'Design a parking lot in classes',fig:lldFig,
+ when:['"Design X using classes and functions"','The posting asks for object-oriented design','Follow-ups like "now add pricing" test how easy your design is to extend'],
+ approach:['Ask what must work first: park, leave, count free spots? Vehicle sizes? Pricing?','List the nouns and verbs on screen before writing any class.','Write the simplest version that works, then talk through extensions.'],
+ build:['List the nouns: lot, spot, vehicle. They become classes.','List the verbs: park, leave, find a free spot. They become methods on the class that owns the data.','Start simple and working, then explain how you would extend it: sizes, floors, pricing, tickets.'],
+ better:'To make park() faster, keep the free spots of each size in a set, so finding one is O(1) instead of a scan. Add a Ticket class with an entry time when pricing is asked for.',
+ why:[['Why does park() live on ParkingLot and not on Vehicle?','The lot owns the spots, so the lot decides where a vehicle goes. A vehicle should not know about other spots.'],['Why a dict from plate to spot?','leave() then finds the spot in O(1) instead of scanning every spot.'],['Subclasses or a size field?','A size field is simpler here. Use subclasses only when behaviour differs, not just data.']],
+ bugs:['One giant class that does everything','Designing many features before one of them works'],
+ time:'park O(spots), leave O(1)',space:'O(spots)',
+ code:`class Spot:
+    def __init__(self, sid, size):
+        self.id, self.size, self.car = sid, size, None
+
+    def free(self):
+        return self.car is None
+
+
+class ParkingLot:
+    SIZES = {"bike": 1, "car": 2, "truck": 3}
+
+    def __init__(self, spots):
+        self.spots = spots
+        self.where = {}           # plate -> Spot
+
+    def park(self, plate, kind):
+        need = self.SIZES[kind]
+        for s in self.spots:
+            if s.free() and s.size >= need:
+                s.car = plate
+                self.where[plate] = s
+                return s.id
+        return None               # lot is full
+
+    def leave(self, plate):
+        s = self.where.pop(plate, None)
+        if s:
+            s.car = None`,
+ q:[['LLD','Parking lot','Write the code above from memory, then add a price per hour.'],['146','LRU Cache','Dict for O(1) lookup plus OrderedDict.move_to_end, or a doubly linked list.'],['LLD','Library system','Book, Member, Library; borrow and return; what happens if a book is already out?']]}
+];
+
+const PS={
+hash:`seen = empty map            // value -> index
+for each index i, value x in nums:
+    need = target - x
+    if need is in seen:
+        return [seen[need], i]
+    seen[x] = i                 // store AFTER checking
+return "no pair"`,
+twoptr:`L = first index, R = last index
+while L < R:
+    sum = a[L] + a[R]
+    if sum == target: return [L, R]
+    if sum < target:  L = L + 1     // need bigger: move left end right
+    else:             R = R - 1     // need smaller: move right end left
+return "no pair"`,
+window:`window = empty set,  L = 0,  best = 0
+for R from 0 to n-1:
+    while s[R] is already in window:     // invalid: shrink from left
+        remove s[L] from window
+        L = L + 1
+    add s[R] to window
+    best = max(best, R - L + 1)
+return best`,
+stack:`partner = { ")":"(", "]":"[", "}":"{" }
+stack = empty
+for each ch in s:
+    if ch is a closing bracket:
+        if stack is empty or top of stack != partner[ch]:
+            return false
+        pop the stack
+    else:
+        push ch
+return stack is empty`,
+substr:`n = length of text,  m = length of pattern
+for each start i from 0 to n - m:
+    j = 0
+    while j < m and text[i + j] == pattern[j]:
+        j = j + 1
+    if j == m: return i          // every letter matched
+return -1`,
+palin:`best = ""
+for each centre c in s:
+    for (L, R) in [(c, c), (c, c + 1)]:    // odd centre, even centre
+        while L >= 0 and R < n and s[L] == s[R]:
+            L = L - 1,  R = R + 1           // expand outward
+        // loop went one step too far on both sides
+        if (R - L - 1) > length of best:
+            best = s[L+1 .. R-1]
+return best`,
+sort:`turn every number into a string
+sort the strings using this rule for any two a, b:
+    a goes first if (a + b) > (b + a)
+result = join all strings
+if result starts with "0": return "0"     // all zeros
+return result`,
+grid:`function dfs(r, c, k):                  // k = next letter to match
+    if k == length of word: return true
+    if (r, c) is off the board or board[r][c] != word[k]:
+        return false
+    mark board[r][c] as used              // choose
+    found = dfs(down) or dfs(up) or dfs(right) or dfs(left), each with k + 1
+    restore board[r][c] = word[k]         // un-choose (backtrack)
+    return found
+
+for every cell (r, c):
+    if dfs(r, c, 0): return true
+return false`,
+bfs:`queue = [(start, distance 0)]
+seen = {start}
+while queue is not empty:
+    take (cell, d) from the FRONT of the queue
+    if cell == goal: return d
+    for each of the 4 neighbours of cell:
+        if inside grid, not a wall, not in seen:
+            add it to seen                 // mark when pushing
+            add (neighbour, d + 1) to the BACK of the queue
+return -1                                  // goal unreachable`,
+prefix:`count_of = map with {0: 1}              // empty prefix has sum 0
+running = 0,  answer = 0
+for each x in nums:
+    running = running + x
+    answer  = answer + count_of[running - k]   // earlier prefixes that fit
+    count_of[running] = count_of[running] + 1
+return answer`,
+llist:`prev = nothing,  cur = head
+while cur is not nothing:
+    nxt = cur.next          // 1. save the rest of the list
+    cur.next = prev         // 2. flip the arrow
+    prev = cur              // 3. step both pointers forward
+    cur = nxt
+return prev                 // the old tail is the new head`,
+dp:`if no houses: return 0
+dp[0] = nums[0]
+for i from 1 to n-1:
+    skip = dp[i - 1]
+    take = nums[i] + (dp[i - 2] if i >= 2 else 0)
+    dp[i] = max(skip, take)
+return dp[n - 1]`,
+bsearch:`lo = 0,  hi = n - 1
+while lo <= hi:
+    mid = (lo + hi) / 2, rounded down
+    if a[mid] == t: return mid
+    if a[mid] < t:  lo = mid + 1     // answer is to the right
+    else:           hi = mid - 1     // answer is to the left
+return -1`,
+quick:`function partition(a, lo, hi):
+    pivot = a[hi],  i = lo           // i = next slot for a small number
+    for j from lo to hi - 1:
+        if a[j] < pivot:
+            swap a[i] and a[j],  i = i + 1
+    swap a[i] and a[hi]              // pivot lands in its final place
+    return i
+
+function quick_sort(a, lo, hi):
+    if lo < hi:
+        p = partition(a, lo, hi)
+        quick_sort(a, lo, p - 1)
+        quick_sort(a, p + 1, hi)`,
+heap:`heap = empty min-heap
+for each x in nums:
+    push x into heap
+    if size of heap > k:
+        pop the smallest            // it cannot be in the top k
+return heap                         // root = kth largest`,
+lld:`class Spot:     id, size, car (empty at start)
+                free() -> car is empty
+
+class ParkingLot:
+    spots = list of Spot
+    where = map plate -> Spot
+
+    park(plate, kind):
+        need = size needed for kind
+        for each spot in spots:
+            if spot is free and spot.size >= need:
+                put plate in spot,  where[plate] = spot
+                return spot.id
+        return "full"
+
+    leave(plate):
+        spot = remove plate from where
+        if found: empty that spot`
+};
+const SIG=[['pair, sum to target, seen before, count','hash map'],['sorted array, both ends, in place','two pointers'],['longest or shortest substring, subarray','sliding window'],['brackets, most recent, next greater','stack'],['is t inside s, find the pattern','substring search'],['palindrome substring','expand around centre'],['arrange to make the largest','custom sort'],['word in a grid, all paths','DFS and backtracking'],['minimum steps, spreads each minute','BFS'],['subarray sum with negatives','prefix sums'],['reverse, middle, cycle in a list','linked list pointers'],['max, min or number of ways with choices','dynamic programming'],['sorted plus search, or smallest x that works','binary search'],['top k, kth largest','heap or quickselect'],['design with classes','nouns to classes']];
+document.getElementById('sig').innerHTML=SIG.map(([a,b])=>`<div><span>${esc(a)}</span><span>→</span><span>${esc(b)}</span></div>`).join('');
+const TOOL=[['Searching inside a loop?','Put the items in a dict or set first. Each search drops from O(n) to O(1).'],['A nested loop over pairs?','Ask what the inner loop is looking for, and replace it with a lookup.'],['Adding up ranges again and again?','Precompute prefix sums once, then answer each range in O(1).'],['Sorted, or can you sort it?','Two pointers or binary search often replace a whole loop.'],['Solving the same small problem repeatedly?','Store each answer the first time: a memo dict or a DP table.'],['Need the smallest or largest over and over?','Use a heap: O(log n) per update instead of re-scanning.'],['If x works, does every bigger x work too?','Binary search on the answer itself.'],['Using too much memory?','Keep only what later steps read, such as the last two DP cells.']];
+document.getElementById('tool').innerHTML=TOOL.map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('');
+const PYQA=[['Why is s += ch inside a loop slow?','Strings cannot change in place, so each += can copy the whole string: O(n²) overall. CPython sometimes avoids the copy, but you should not rely on it. Collect pieces in a list and "".join() them once at the end.'],['x in list or x in set?','A list checks every element, O(n). A set hashes, O(1) on average. Convert first if you will check many times.'],['How deep can recursion go in Python?','The default limit is about 1000 calls. For deeper problems, switch to a loop with your own stack, or raise sys.setrecursionlimit carefully.'],['Is Python\'s sort stable, and how fast?','Yes, it is stable, and O(n log n) even in the worst case (Timsort).'],['What does the space complexity of recursion mean?','Each call waiting on the stack uses memory, so recursion depth d costs O(d) space even with no lists.'],['Do dicts keep insertion order?','Yes, since Python 3.7. Do not rely on it for sorted order, though.']];
+document.getElementById('pyqa').innerHTML=PYQA.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+const OX=[['O(log n)',17,true,'about 17 steps'],['O(n)',1e5,true,'100 thousand'],['O(n log n)',1.7e6,true,'1.7 million, fine'],['O(n²)',1e10,false,'10 billion, too slow']];
+document.getElementById('ox').innerHTML=OX.map(([n,v,ok,t])=>`<div><b>${n}</b><span><i class="${ok?'ok':''}" style="width:${Math.max(3,Math.log10(v)/10*100)}%"></i><em>${t}</em></span></div>`).join('');
+
+const LC=[
+['Day 1',[[1,'two-sum','Two Sum','E','hash'],[217,'contains-duplicate','Contains Duplicate','E','hash'],[242,'valid-anagram','Valid Anagram','E','hash'],[125,'valid-palindrome','Valid Palindrome','E','twoptr'],[167,'two-sum-ii-input-array-is-sorted','Two Sum II','M','twoptr'],[20,'valid-parentheses','Valid Parentheses','E','stack'],[643,'maximum-average-subarray-i','Maximum Average Subarray I','E','window'],[3,'longest-substring-without-repeating-characters','Longest Substring Without Repeating Characters','M','window']],
+ [[49,'group-anagrams','Group Anagrams','M','hash'],[11,'container-with-most-water','Container With Most Water','M','twoptr'],[15,'3sum','3Sum','M','twoptr'],[567,'permutation-in-string','Permutation in String','M','window'],[155,'min-stack','Min Stack','M','stack']]],
+['Day 2',[[28,'find-the-index-of-the-first-occurrence-in-a-string','Find the Index of the First Occurrence in a String','E','substr'],[14,'longest-common-prefix','Longest Common Prefix','E','substr'],[5,'longest-palindromic-substring','Longest Palindromic Substring','M','palin'],[647,'palindromic-substrings','Palindromic Substrings','M','palin'],[179,'largest-number','Largest Number','M','sort'],[79,'word-search','Word Search','M','grid'],[200,'number-of-islands','Number of Islands','M','grid'],[994,'rotting-oranges','Rotting Oranges','M','bfs'],[560,'subarray-sum-equals-k','Subarray Sum Equals K','M','prefix'],[206,'reverse-linked-list','Reverse Linked List','E','llist'],[70,'climbing-stairs','Climbing Stairs','E','dp'],[198,'house-robber','House Robber','M','dp']],
+ [[680,'valid-palindrome-ii','Valid Palindrome II','E','palin'],[392,'is-subsequence','Is Subsequence','E','substr'],[443,'string-compression','String Compression','M','substr'],[151,'reverse-words-in-a-string','Reverse Words in a String','M','twoptr'],[56,'merge-intervals','Merge Intervals','M','sort'],[695,'max-area-of-island','Max Area of Island','M','grid'],[876,'middle-of-the-linked-list','Middle of the Linked List','E','llist'],[21,'merge-two-sorted-lists','Merge Two Sorted Lists','E','llist'],[53,'maximum-subarray','Maximum Subarray','M','dp']]],
+['Day 3',[[704,'binary-search','Binary Search','E','bsearch'],[35,'search-insert-position','Search Insert Position','E','bsearch'],[912,'sort-an-array','Sort an Array (write quick sort)','M','quick'],[215,'kth-largest-element-in-an-array','Kth Largest Element in an Array','M','heap'],[347,'top-k-frequent-elements','Top K Frequent Elements','M','heap']],
+ [[33,'search-in-rotated-sorted-array','Search in Rotated Sorted Array','M','bsearch'],[875,'koko-eating-bananas','Koko Eating Bananas','M','bsearch'],[146,'lru-cache','LRU Cache','M','lld']]]];
+const DF={E:['e','Easy'],M:['m','Medium'],H:['h','Hard']};
+const pname=id=>(P.find(p=>p.id===id)||{}).name||'';
+const lcRow=([n,slug,t,df,pat])=>`<li><input type="checkbox" id="lc-${n}" data-n="${n}" aria-label="Solved ${esc(t)}"><span><a href="https://leetcode.com/problems/${slug}/">${n}. ${esc(t)}</a><small><a href="#${pat}" style="font-weight:400">${esc(pname(pat))}</a></small></span><span class="df ${DF[df][0]}">${DF[df][1]}</span></li>`;
+document.getElementById('lcg').innerHTML=LC.map(([d,must,extra])=>`<div class="lcd"><h3>${d}</h3><h4>Must do, ${must.length} problems</h4><ul class="lc">${must.map(lcRow).join('')}</ul><h4>If time</h4><ul class="lc">${extra.map(lcRow).join('')}</ul></div>`).join('');
+
+document.getElementById('nav').innerHTML=`<a href="#toolbox">Toolbox</a><a href="#lc">LeetCode list</a>`+P.map((p,i)=>`<a href="#${p.id}">${i+1}. ${esc(p.name)}</a>`).join('')+`<a href="#mock">Mock round</a>`;
+document.getElementById('pats').innerHTML=P.map((p,n)=>`<section class="band pat" id="${p.id}"><div class="wrap">
+<p class="tag">${p.day} · pattern ${n+1} of ${P.length}</p><h2>${esc(p.name)}</h2><p class="prob">Worked problem: ${esc(p.prob)}</p>
+<div class="cols"><div><h3>Spot it when</h3><ul>${p.when.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+<h3>How to approach it in the room</h3><ul>${p.approach.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+<h3>From brute force to optimal</h3><ol class="build">${p.build.map(b=>`<li>${esc(b)}</li>`).join('')}</ol>
+<p class="better"><b>Can it be better?</b> ${esc(p.better)}</p>
+<p class="cx"><b>Time</b> ${esc(p.time)} &nbsp; <b>Space</b> ${esc(p.space)}</p></div>
+<div>${p.demo?`<div class="player" data-p="${p.demo}"><div class="stage"></div><p class="note" aria-live="polite"></p><div class="ctl"><button class="prev" type="button">Back</button><button class="play" type="button">Play</button><button class="next" type="button">Next</button><button class="again" type="button">Restart</button><select class="spd" aria-label="Speed"><option value="2600">Slow</option><option value="1700" selected>Normal</option><option value="900">Fast</option></select><span class="cnt"></span></div></div>`:p.fig}</div></div>
+<div class="two" style="margin-top:8px"><div><h3>Why this, not that</h3><p class="tag">Answer each out loud before you open it. Interviewers ask exactly these.</p><div class="qa">${p.why.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div>
+<div><h3>Common mistakes</h3><ul class="bugs">${p.bugs.map(b=>`<li>${esc(b)}</li>`).join('')}</ul></div></div>
+<div class="code"><div class="codehead"><div class="tabs" role="tablist" aria-label="Solution view"><button type="button" role="tab" class="tab" aria-selected="true" data-v="ps">Pseudocode</button><button type="button" role="tab" class="tab" aria-selected="false" data-v="py">Python</button></div><button class="copy" type="button">Copy</button></div><pre data-v="ps"><code>${esc(PS[p.id])}</code></pre><pre data-v="py" hidden><code>${esc(p.code)}</code></pre></div>
+<h3>Practice: tick it when you solve it without looking</h3><ul class="prac">${p.q.map((q,i)=>`<li><label><input type="checkbox" id="q-${p.id}-${i}" data-n="${/^\d+$/.test(q[0])?q[0]:p.id+i}"><span><b>${esc(q[0])}</b> ${esc(q[1])}</span></label><details><summary>Hint</summary><p>${esc(q[2])}</p></details></li>`).join('')}</ul>
+</div></section>`).join('');
+
+document.querySelectorAll('.player').forEach(el=>{
+ const fr=demos[el.dataset.p]();let k=0,tm=null;
+ const st=el.querySelector('.stage'),nt=el.querySelector('.note'),cnt=el.querySelector('.cnt'),pb=el.querySelector('.play'),sp=el.querySelector('.spd');
+ const show=()=>{st.innerHTML=fr[k].s;nt.textContent=fr[k].n;cnt.textContent=`step ${k+1} of ${fr.length}`};
+ const stop=()=>{clearInterval(tm);tm=null;pb.textContent='Play'};
+ const play=()=>{if(k>=fr.length-1)k=0;show();pb.textContent='Pause';tm=setInterval(()=>{if(k<fr.length-1){k++;show()}else stop()},+sp.value)};
+ pb.addEventListener('click',()=>tm?stop():play());
+ el.querySelector('.prev').addEventListener('click',()=>{stop();k=Math.max(0,k-1);show()});
+ el.querySelector('.next').addEventListener('click',()=>{stop();k=Math.min(fr.length-1,k+1);show()});
+ el.querySelector('.again').addEventListener('click',()=>{stop();k=0;show()});
+ sp.addEventListener('change',()=>{if(tm){stop();play()}});
+ show()});
+
+document.querySelectorAll('.code').forEach(c=>c.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{c.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));c.querySelectorAll('pre').forEach(p=>p.hidden=p.dataset.v!==t.dataset.v)})));
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const t=b.closest('.code').querySelector('pre:not([hidden]) code').textContent;navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select and copy'})}));
+
+const KEY='dsa-practice-v1';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const boxes=[...document.querySelectorAll('.prac input,.lc input')];
+const ns=[...new Set(boxes.map(b=>b.dataset.n))];
+const prog=()=>{const d=ns.filter(n=>saved['n:'+n]).length;document.getElementById('done').textContent=d;document.getElementById('total').textContent=ns.length;document.getElementById('prog').style.width=(d/ns.length*100)+'%'};
+boxes.forEach(b=>{if(saved[b.id])saved['n:'+b.dataset.n]=true});
+boxes.forEach(b=>{b.checked=!!saved['n:'+b.dataset.n];b.addEventListener('change',()=>{const n=b.dataset.n;saved['n:'+n]=b.checked;boxes.forEach(x=>{if(x.dataset.n===n){x.checked=b.checked;delete saved[x.id]}});try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}prog()})});prog();
+
+let secs=1800,ct=null;const ck=document.getElementById('clock'),cg=document.getElementById('cgo');
+const paint=()=>{ck.textContent=`${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`};
+const halt=()=>{clearInterval(ct);ct=null;cg.textContent=secs>0?'Start':'Time'};
+cg.addEventListener('click',()=>{if(ct){halt();return}if(secs<=0)return;cg.textContent='Pause';ct=setInterval(()=>{secs--;paint();if(secs<=0)halt()},1000)});
+document.getElementById('creset').addEventListener('click',()=>{halt();secs=1800;paint();cg.textContent='Start'});
+paint();
+}
+</script>
+</body>
+</html>

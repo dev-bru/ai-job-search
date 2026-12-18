@@ -221,6 +221,39 @@ def find_non_ascii_date_ranges(text):
     return hits
 
 
+# Four or more single letters or digits separated by single spaces ("P R O F"):
+# how letter-spaced or small-caps headings extract, so an ATS cannot match
+# "Professional Experience". Added from the career-ops ATS comparison.
+SPACED_LETTERS = re.compile(r"(?<!\S)(?:[A-Za-z0-9] ){3,}[A-Za-z0-9](?!\S)")
+
+# Glyph bullets that reach the text layer as pictographs instead of U+2022
+# (moderncv banking's FontAwesome bullet: U+1F7E4 or U+25CB). See upstream #875.
+PICTOGRAPH_BULLETS = ("\U0001F7E4", "\u25CB")
+
+
+def find_spaced_headings(text):
+    """Return lines that contain letter-spaced words such as 'P R O F E S S I O N A L'."""
+    return [" ".join(line.split()) for line in text.splitlines() if SPACED_LETTERS.search(line)]
+
+
+def find_pictograph_bullets(text):
+    """Return how many pictograph bullet glyphs the raw text layer holds."""
+    return sum(text.count(g) for g in PICTOGRAPH_BULLETS)
+
+
+def keyword_coverage(text, keywords):
+    """Split keywords into (found, missing) against the folded text layer.
+
+    Advisory only: it never edits a CV, and a missing keyword may be a true gap
+    the profile does not support, which must stay visible and never be stuffed.
+    """
+    folded = normalize_text(text).casefold()
+    found, missing = [], []
+    for kw in keywords:
+        (found if normalize_text(kw).casefold() in folded else missing).append(kw)
+    return found, missing
+
+
 def _extract_pypdf(pdf_path):
     """Return (text, pages) or None if pypdf is unavailable, raises, or yields no text."""
     try:
@@ -264,6 +297,8 @@ def verify_pdf(
     required_text=(),
     dump_text=None,
     ascii_dates=False,
+    spaced_headings=False,
+    no_pictograph_bullets=False,
 ):
     pdf_path = Path(pdf_path)
     if not pdf_path.is_file():
@@ -313,6 +348,20 @@ def verify_pdf(
                 f"ASCII hyphen (05-cv-templates.md, 'Date fields must be ASCII ranges'): "
                 f"{listed} (extractor: {extractor})"
             )
+    if spaced_headings:
+        hits = find_spaced_headings(extracted_text)
+        if hits:
+            raise VerificationError(
+                f"{len(hits)} line(s) with letter-spaced words, which an ATS cannot match "
+                f"to a section name: {hits[:3]!r} (extractor: {extractor})"
+            )
+    if no_pictograph_bullets:
+        count = find_pictograph_bullets(extracted_text)
+        if count:
+            raise VerificationError(
+                f"{count} bullet glyph(s) extract as a pictograph, not U+2022; renew "
+                f"\\labelitemi after the style line (05-cv-templates.md) (extractor: {extractor})"
+            )
     return extractor, extracted_text, actual_pages
 
 
@@ -352,6 +401,24 @@ def build_parser():
             "never folds, unlike --contains"
         ),
     )
+    parser.add_argument(
+        "--spaced-headings",
+        action="store_true",
+        help="fail if any line has letter-spaced words (P R O F E S S I O N A L) in the raw text layer",
+    )
+    parser.add_argument(
+        "--no-pictograph-bullets",
+        action="store_true",
+        help="fail if bullets extract as a pictograph (U+1F7E4 or U+25CB) instead of U+2022",
+    )
+    parser.add_argument(
+        "--keywords",
+        type=Path,
+        help=(
+            "file with one posting keyword per line; prints which are covered and which "
+            "are missing (advisory, never fails)"
+        ),
+    )
     return parser
 
 
@@ -384,11 +451,23 @@ def main(argv=None):
             args.contains,
             dump_text=args.dump_text,
             ascii_dates=args.ascii_dates,
+            spaced_headings=args.spaced_headings,
+            no_pictograph_bullets=args.no_pictograph_bullets,
         )
     except VerificationError as exc:
         print(f"Error: {args.pdf}: {exc}", file=sys.stderr)
         return 1
     print(f"Verified {args.pdf} (extractor: {extractor}, pages: {pages})")
+    if args.keywords:
+        try:
+            wanted = [k.strip() for k in args.keywords.read_text(encoding="utf-8").splitlines() if k.strip()]
+        except OSError as exc:
+            print(f"Error: cannot read --keywords file: {exc}", file=sys.stderr)
+            return 1
+        found, missing = keyword_coverage(text, wanted)
+        print(f"Keyword coverage: {len(found)}/{len(wanted)}")
+        if missing:
+            print("Missing (a true gap stays missing, never stuff it): " + ", ".join(missing))
     return 0
 
 
