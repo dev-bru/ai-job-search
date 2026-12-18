@@ -121,3 +121,9 @@ company_research/*.json
 
 # Brainstorm mockups (superpowers visual companion) - never ship
 .superpowers/
+
+# Job dashboard (tools/jobs_db.py) and skill-gap log - personal search history
+**/job_scraper/jobs.db
+**/job_scraper/runs/
+dashboard/data.js
+documents/knowledge_gaps/

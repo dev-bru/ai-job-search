@@ -71,6 +71,8 @@ Sixty-nine tailored applications, twenty first interviews, and one signed contra
 - Repo-root-relative skill paths share one job state, and stricter one-off requests are honored.
 - `SETUP.md` includes the MiKTeX sandbox recipe; `/add-portal` stages new portal skills under `build/portal-staging/` for installation outside the sandbox.
 - Job portal CLIs stay in this fork: LinkedIn, freehire and four Danish boards are under `.agents/skills/`, ready after `bun install`. Upstream moved them to [community-portals](https://github.com/ai-job-search-dev/community-portals), so where the docs below say none ship, that describes upstream.
+- A [playbook](docs/playbook/README.md) from a real job search: platform notes, browser-assisted applications where you approve every submit, resume wording, outreach templates, interview practice and a section for India.
+- A [local job dashboard](docs/playbook/dashboard.md) and a [one-page resume template](templates/cv/onepage/TEMPLATE.md).
 - Tested on Windows: every command ran under both Codex CLI and Claude Code with matching results.
 
 ### Quick start with Codex
