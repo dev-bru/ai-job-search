@@ -61,7 +61,7 @@ python3 tools/fetch_page.py '<URL>' --out "${SCRATCHPAD:?set this to the session
 Windows PowerShell:
 
 ```powershell
-python tools/fetch_page.py '<URL>' --out '<scratchpad path>/page.html' --text
+py tools/fetch_page.py '<URL>' --out '<scratchpad path>/page.html' --text
 ```
 
 **Scratchpad paths in every workflow:** `${SCRATCHPAD:?...}` is POSIX shell and stops the command when the variable is unset. In PowerShell, or any other shell without it, write the full scratchpad path in single quotes instead, and never run the command without a path.

@@ -57,7 +57,7 @@ class CrossPlatformStepsTests(unittest.TestCase):
         self.assertNotIn("&&", content)
         self.assertFalse(any(line.rstrip().endswith("\\") for line in content.splitlines()))
         self.assertIn(
-            "```powershell\npython tools/fetch_page.py '<URL>' --out '<scratchpad path>/page.html' --text",
+            "```powershell\npy tools/fetch_page.py '<URL>' --out '<scratchpad path>/page.html' --text",
             content,
         )
         self.assertIn("**Scratchpad paths in every workflow:**", content)
