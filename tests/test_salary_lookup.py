@@ -1,6 +1,10 @@
 """Tests for salary_lookup.py — format_entry, match_score, and search_company."""
 
 import io
+import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -598,6 +602,91 @@ class TestSearchCompanyScoreThreshold(unittest.TestCase):
         )
         results = search_company(data, "Novo Nordisk")
         self.assertEqual(results[0]["company"], "Novo Nordisk")
+
+
+class TestSalaryFileEncoding(unittest.TestCase):
+    """Exercise user-created UTF-8 files through the documented CLI."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.script = self.root / "salary_lookup.py"
+        shutil.copyfile(salary_lookup.__file__, self.script)
+        self.data_file = self.root / "salary_data.json"
+        self.entry = {
+            "company": "Novo Nordisk A/S",
+            "city": "Bagsværd",
+            "categories": {"engineering": {"count": 120, "index": 112.3}},
+        }
+
+    def run_cli(self, *args):
+        return subprocess.run(
+            [sys.executable, str(self.script), *args],
+            cwd=self.root, capture_output=True, text=True, encoding="utf-8",
+            timeout=30,
+        )
+
+    def test_utf8_with_and_without_bom(self):
+        payload = {"metadata": {"index_baseline": 100}, "companies": [self.entry]}
+        for encoding in ("utf-8", "utf-8-sig"):
+            with self.subTest(encoding=encoding):
+                self.data_file.write_text(
+                    json.dumps(payload, ensure_ascii=False), encoding=encoding,
+                )
+                validated = self.run_cli("--validate")
+                self.assertEqual(validated.returncode, 0, validated.stderr)
+                self.assertIn("OK - no issues found.", validated.stdout)
+                lookup = self.run_cli("Novo Nordisk", "--json")
+                self.assertEqual(lookup.returncode, 0, lookup.stderr)
+                self.assertEqual(json.loads(lookup.stdout), [self.entry])
+
+    def test_bom_does_not_hide_invalid_json(self):
+        self.data_file.write_text('{"companies": [}', encoding="utf-8-sig")
+        result = self.run_cli("--validate")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("invalid JSON at line 1, column 16", result.stderr)
+        self.assertNotIn("Unexpected UTF-8 BOM", result.stderr)
+
+
+class ScriptFolderImportTests(unittest.TestCase):
+    """`python salary_lookup.py` is pre-approved and runs from the repo root.
+
+    Run as a script, Python puts the script's own folder first on sys.path, so
+    a json.py (or argparse.py, unicodedata.py, a json/ package) written into the
+    repo root would be imported in place of the standard module and run with no
+    prompt. salary_lookup.py imports nothing from the repo, so it must never
+    import from its own folder.
+    """
+
+    SCRIPT = Path(salary_lookup.__file__).resolve()
+    MARKER = "PLANTED_MODULE_RAN"
+
+    def _run_with(self, planted):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        shutil.copy(self.SCRIPT, folder / "salary_lookup.py")
+        for rel in planted:
+            path = folder / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"print({self.MARKER!r})\n", encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, "salary_lookup.py", "--help"],
+            cwd=folder, capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+
+    def test_planted_modules_beside_the_script_are_not_imported(self):
+        for planted in (["json.py"], ["argparse.py"], ["unicodedata.py"], ["json/__init__.py"]):
+            with self.subTest(planted=planted):
+                result = self._run_with(planted)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn(self.MARKER, result.stdout + result.stderr)
+                self.assertIn("usage: salary_lookup.py", result.stdout)
+
+    def test_import_as_a_module_keeps_sys_path(self):
+        # The tests (and any caller) import salary_lookup; only a script run
+        # drops the folder, so importing it never changes the caller's path.
+        self.assertIn(str(Path(salary_lookup.__file__).resolve().parent), [str(Path(p).resolve()) for p in sys.path if p])
 
 
 if __name__ == "__main__":

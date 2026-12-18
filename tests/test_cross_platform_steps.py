@@ -11,7 +11,9 @@ FENCED_PROFILES = {
     "02-behavioral-profile.md",
     "03-writing-style.md",
 }
-SHELL_ONLY = re.compile(r"\$\{[^}\n]*:\?|&&|\brm\s+-|\bmkdir\s+-p\b")
+# `${SCRATCHPAD:?}` is allowed: upstream's posting-gate tests require that fail-closed form, and
+# 09-web-research.md documents the PowerShell equivalent (checked below).
+SHELL_ONLY = re.compile(r"\$\{(?!SCRATCHPAD:\?)[^}\n]*:\?|&&|\brm\s+-|\bmkdir\s+-p\b")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})([^`~]*)$")
 
 
@@ -49,14 +51,17 @@ class CrossPlatformStepsTests(unittest.TestCase):
                     problems.append(f"{path.relative_to(REPO)}:{lineno}: {line.strip()}")
         self.assertEqual(problems, [])
 
-    def test_web_research_example_uses_scratchpad_paths_without_bash_expansion(self):
+    def test_web_research_documents_powershell_scratchpad_form(self):
         path = REPO / ".claude/skills/job-application-assistant/09-web-research.md"
         content = path.read_text(encoding="utf-8")
-        self.assertNotIn("${SCRATCHPAD:?", content)
         self.assertNotIn("&&", content)
         self.assertFalse(any(line.rstrip().endswith("\\") for line in content.splitlines()))
-        self.assertIn("curl.exe -sSL", content)
-        self.assertIn("'<scratchpad path>/page.html'", content)
+        self.assertIn(
+            "```powershell\npy tools/fetch_page.py '<URL>' --out '<scratchpad path>/page.html' --text",
+            content,
+        )
+        self.assertIn("**Scratchpad paths in every workflow:**", content)
+        self.assertIn("replace each apostrophe", content)
 
 
 if __name__ == "__main__":

@@ -71,6 +71,8 @@ at the hosted API.
 - Filter by seniority, category, skills, or recency (posted within N days)
 - Look one freehire posting up by its slug (including a closed one)
 
+Query syntax: quotes require every quoted word (any order, not a contiguous phrase); `-word` excludes; uppercase `OR` between terms matches any alternative (max 5, merged and deduplicated server-side); `title:` at the start of an alternative matches it in the title only, e.g. `title:"product owner" -junior OR title:produktchef`.
+
 ## Commands
 
 ### Search job listings

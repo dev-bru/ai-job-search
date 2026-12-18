@@ -36,6 +36,8 @@ Invoke this skill when the user wants to:
 - Get the full description of a specific job listing
 - Explore the Danish job market for a given profession or skill set
 
+Query syntax: double quotes inside the argument make an exact phrase, word order included (e.g. `--query '"product owner"'`); single quotes are ignored; no OR.
+
 ## Commands
 
 ### Search job listings
